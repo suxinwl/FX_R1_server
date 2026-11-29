@@ -6,15 +6,18 @@
 #     · 默认 128k 码率封顶保护 20M/5M 云端带宽，支持路径密钥鉴权与后台一键重置
 #
 # 构建：  docker build -t r1-media:local .
-FROM node:20-alpine
+ARG BASE_IMAGE=node:20-alpine
+FROM ${BASE_IMAGE}
 
-# busybox wget 用于 healthcheck；tzdata 让日志时间对
-RUN apk add --no-cache wget tzdata
+ARG NPM_REGISTRY=https://registry.npmjs.org
+ENV TZ=Asia/Shanghai
 
 WORKDIR /app
 
+# node:20-alpine 内置 busybox wget，无需额外联网 apk add；支持通过 NPM_REGISTRY 加速国内构建
 COPY package.json package-lock.json* ./
-RUN npm ci --omit=dev --no-audit --no-fund 2>/dev/null || npm i --omit=dev --no-audit --no-fund
+RUN npm config set registry "${NPM_REGISTRY}" && \
+    (npm ci --omit=dev --no-audit --no-fund || npm i --omit=dev --no-audit --no-fund)
 
 COPY . .
 
