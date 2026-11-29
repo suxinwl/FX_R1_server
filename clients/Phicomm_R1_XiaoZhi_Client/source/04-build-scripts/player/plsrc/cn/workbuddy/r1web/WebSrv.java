@@ -89,6 +89,23 @@ public final class WebSrv {
        省得每次进页面列表都跳一下。 */
     private static volatile long sAblAt = 0;
 
+    /* ★ V3.0.0：6 平台榜单与云端歌单（异步 + 30 分钟缓存）& 热搜词（30 分钟缓存） */
+    private static volatile String sPlState = "idle";   // idle|pending|done|err
+    private static volatile String sPlMsg = "";
+    private static volatile String sPlJson = "";
+    private static volatile long sPlTs = 0L;
+    private static final Map<String, JSONObject> sPlDetail = new ConcurrentHashMap<String, JSONObject>();
+    private static volatile String sHotJson = "";
+    private static volatile long sHotTs = 0L;
+    private static volatile boolean sHotFetching = false;
+
+    /* ★ V3.0.0：设备端睡眠定时（在 player 进程独立计时，关闭网页也照常生效） */
+    private static final Object SLEEP_LOCK = new Object();
+    private static volatile long sSleepEndMs = 0L;
+    private static volatile boolean sSleepTrack = false;
+    private static volatile String sSleepTrackSig = "";
+    private static volatile Thread sSleepThread = null;
+
     static void ssePush() {
         SSE_GEN++;
         synchronized (SSE_MON) { SSE_MON.notifyAll(); }
@@ -331,6 +348,7 @@ public final class WebSrv {
             String r = Proxy.post("/api/set", body.length() > 0 ? body
                     : buildQuery(q), 4000);
             Proxy.invalidate();
+            clearNasCache();       // ★ V3.0.0：换音乐源地址后立刻清空 sNasBase 及榜单缓存
             json(os, r != null ? r
                     : jsonOk(false, "小智未运行（8088 不可达），设置项改不了"));
             return;
@@ -350,18 +368,191 @@ public final class WebSrv {
                「留空搜索每次都是那几首」，而 8088 直连一切正常（反代漏参的老坑，
                这次轮到自己踩）。★ 以后加新搜索参数，记得同步这里。 */
             String sh = def(q.get("shuffle"), "");
+            /* ★ V3.0.0：6 平台分源搜索（all/wy/tx/kg/kw/mg/qs）也原样透传 */
+            String srcF = def(q.get("source"), "");
             String r = Proxy.get("/api/search?k=" + enc(def(q.get("k"), ""))
                     + "&limit=" + def(q.get("limit"), "60")
                     + (ol.length() > 0 ? "&online=" + enc(ol) : "")
                     + (rd.length() > 0 ? "&random=" + enc(rd) : "")
                     + (lim2.length() > 0 ? "&olimit=" + enc(lim2) : "")
-                    + (sh.length() > 0 ? "&shuffle=" + enc(sh) : ""),
+                    + (sh.length() > 0 ? "&shuffle=" + enc(sh) : "")
+                    + (srcF.length() > 0 ? "&source=" + enc(srcF) : ""),
                     (ol.length() > 0 || rd.length() > 0) ? 25000 : 8000);
             if (r != null) {
                 json(os, r);
                 return;
             }
             json(os, "{\"list\":[],\"note\":\"小智未运行（8088 不可达），搜不了曲库\"}");
+            return;
+        }
+        /* ============ V3.0.0：6 平台榜单 & 云端歌单 + 热搜词（全异步非阻塞） ============ */
+        if (path.equals("/api/playlists")) {
+            final boolean fresh = "1".equals(q.get("fresh"));
+            long now = System.currentTimeMillis();
+            if (!fresh && sPlJson.length() > 0 && (now - sPlTs) < 30 * 60 * 1000L) {
+                json(os, sPlJson);
+                return;
+            }
+            if (fresh) {
+                sPlTs = 0L;
+                sPlJson = "";
+            }
+            if (!"pending".equals(sPlState)) {
+                sPlState = "pending";
+                sPlMsg = "正在加载 6 平台榜单…";
+                new Thread(new Runnable() {
+                    public void run() {
+                        try {
+                            String b = nasBase();
+                            if (b == null) {
+                                sPlState = "err";
+                                sPlMsg = "未配置云端音乐源（小智状态读不到）";
+                                return;
+                            }
+                            String js = httpGet(b + "/api/playlists" + (fresh ? "?fresh=1" : ""), 20000);
+                            if (js == null || js.length() == 0) {
+                                sPlState = "err";
+                                sPlMsg = "云端媒体服务无应答（请检查版本 >= V3.0.0）";
+                                return;
+                            }
+                            JSONObject o = new JSONObject(js);
+                            o.put("state", "done");
+                            sPlJson = o.toString();
+                            sPlTs = System.currentTimeMillis();
+                            sPlState = "done";
+                            sPlMsg = "";
+                        } catch (Throwable t) {
+                            sPlState = "err";
+                            sPlMsg = "拉取榜单异常：" + t;
+                        }
+                    }
+                }, "r1-playlists").start();
+            }
+            JSONObject resp = new JSONObject();
+            resp.put("state", sPlState);
+            resp.put("msg", sPlMsg);
+            json(os, resp.toString());
+            return;
+        }
+        if (path.equals("/api/playlist/detail")) {
+            JSONObject rq;
+            try { rq = new JSONObject(body == null ? "{}" : body); }
+            catch (Throwable t) { rq = new JSONObject(); }
+            final String pkind = rq.optString("kind", q.get("kind") == null ? "" : q.get("kind")).trim();
+            final String psrc = rq.optString("source", q.get("source") == null ? "" : q.get("source")).trim();
+            final String pid = rq.optString("id", q.get("id") == null ? "" : q.get("id")).trim();
+            final String pq = rq.optString("q", q.get("q") == null ? "" : q.get("q")).trim();
+            final int pn = Math.min(Math.max(rq.optInt("n", 100), 10), 100);
+            final String key = pkind + "|" + psrc + "|" + pid + "|" + pq;
+            JSONObject cached = sPlDetail.get(key);
+            if (cached != null && "done".equals(cached.optString("state", ""))
+                    && (System.currentTimeMillis() - cached.optLong("cachedAt", 0L)) < 15 * 60 * 1000L) {
+                JSONObject ok = new JSONObject();
+                ok.put("ok", true);
+                ok.put("key", key);
+                ok.put("cached", true);
+                json(os, ok.toString());
+                return;
+            }
+            try {
+                JSONObject ph = new JSONObject();
+                ph.put("state", "pending");
+                ph.put("msg", "正在加载曲目列表…");
+                ph.put("list", new JSONArray());
+                sPlDetail.put(key, ph);
+            } catch (Throwable ignore) { }
+            new Thread(new Runnable() {
+                public void run() {
+                    try {
+                        String b = nasBase();
+                        if (b == null) {
+                            JSONObject eh = new JSONObject();
+                            eh.put("state", "err");
+                            eh.put("msg", "未配置云端音乐源");
+                            eh.put("list", new JSONArray());
+                            sPlDetail.put(key, eh);
+                            return;
+                        }
+                        StringBuilder u = new StringBuilder();
+                        u.append(b).append("/api/playlist?n=").append(pn);
+                        if (pkind.length() > 0) u.append("&kind=").append(enc(pkind));
+                        if (psrc.length() > 0) u.append("&source=").append(enc(psrc));
+                        if (pid.length() > 0) u.append("&id=").append(enc(pid));
+                        if (pq.length() > 0) u.append("&q=").append(enc(pq));
+                        String js = httpGet(u.toString(), 20000);
+                        if (js == null || js.length() == 0) {
+                            JSONObject eh = new JSONObject();
+                            eh.put("state", "err");
+                            eh.put("msg", "榜单详情拉取失败");
+                            eh.put("list", new JSONArray());
+                            sPlDetail.put(key, eh);
+                            return;
+                        }
+                        JSONObject o = new JSONObject(js);
+                        o.put("state", o.optBoolean("ok", true) ? "done" : "err");
+                        if (!o.has("msg")) o.put("msg", o.optString("error", ""));
+                        o.put("cachedAt", System.currentTimeMillis());
+                        if (sPlDetail.size() > 40) {
+                            sPlDetail.clear();
+                        }
+                        sPlDetail.put(key, o);
+                    } catch (Throwable t) {
+                        try {
+                            JSONObject eh = new JSONObject();
+                            eh.put("state", "err");
+                            eh.put("msg", "拉取异常：" + t);
+                            eh.put("list", new JSONArray());
+                            sPlDetail.put(key, eh);
+                        } catch (Throwable ignore) { }
+                    }
+                }
+            }, "r1-pl-detail").start();
+            JSONObject ok = new JSONObject();
+            ok.put("ok", true);
+            ok.put("key", key);
+            json(os, ok.toString());
+            return;
+        }
+        if (path.equals("/api/playlist/detail/result")) {
+            String key = def(q.get("key"), "");
+            if (key.length() == 0) {
+                key = def(q.get("kind"), "") + "|" + def(q.get("source"), "")
+                        + "|" + def(q.get("id"), "") + "|" + def(q.get("q"), "");
+            }
+            JSONObject h = sPlDetail.get(key);
+            json(os, h == null ? "{\"state\":\"pending\",\"msg\":\"加载中…\",\"list\":[]}" : h.toString());
+            return;
+        }
+        if (path.equals("/api/hot")) {
+            long now = System.currentTimeMillis();
+            if (sHotJson.length() > 0 && (now - sHotTs) < 30 * 60 * 1000L) {
+                json(os, sHotJson);
+                return;
+            }
+            if (!sHotFetching) {
+                sHotFetching = true;
+                new Thread(new Runnable() {
+                    public void run() {
+                        try {
+                            String b = nasBase();
+                            if (b != null) {
+                                String js = httpGet(b + "/api/hot", 10000);
+                                if (js != null && js.length() > 0) {
+                                    JSONObject o = new JSONObject(js);
+                                    if (o.has("list") || o.has("words")) {
+                                        sHotJson = o.toString();
+                                        sHotTs = System.currentTimeMillis();
+                                    }
+                                }
+                            }
+                        } catch (Throwable ignore) {
+                        } finally {
+                            sHotFetching = false;
+                        }
+                    }
+                }, "r1-hot").start();
+            }
+            json(os, sHotJson.length() > 0 ? sHotJson : "{\"ok\":true,\"list\":[],\"pending\":true}");
             return;
         }
         // v1.3.188：歌词（+封面）反代 —— 词在 device 侧（经 NAS mini-lx 从落雪拿）。
@@ -1495,6 +1686,12 @@ public final class WebSrv {
             if ("diag".equals(op)) {
                 return jsonOk(PCtl.seekReady(), PCtl.diag());
             }
+            /* ★ V3.0.0：设备端睡眠定时（v=0|off|cancel 取消；v=track 播完本首暂停；v=分钟数） */
+            if ("sleep".equals(op)) {
+                String r = setSleep(q.get("v"));
+                ssePush();
+                return jsonOk(!r.startsWith("ERR"), r);
+            }
         } catch (Throwable t) {
             Boot.log("act " + op + ": " + t);
             return jsonOk(false, "ERR " + t);
@@ -1527,6 +1724,9 @@ public final class WebSrv {
         if (!DevCtl.alive()) {
             return jsonOk(false, "小智已停用（8088 不可达）—— " + op + " 只在小智进程里有");
         }
+        if ("reload".equals(op)) {
+            clearNasCache();   // ★ V3.0.0：重载索引同步清 sNasBase 和榜单缓存
+        }
         // v1.3.175：在线点歌类 op（取链要跑六级兜底 + lxserver 中继）给足时间，
         //          否则 8s 一过页面就判失败，而 device 那边其实还在忙、随后会播出来。
         int fwdMs = 8000;
@@ -1536,7 +1736,7 @@ public final class WebSrv {
         if ("play_online".equals(op) || "play_song".equals(op)
                 || "search_online".equals(op) || "play_url".equals(op)
                 || "play_artist".equals(op) || "random_online".equals(op)
-                || "play_rand_at".equals(op)
+                || "play_rand_at".equals(op) || "play_playlist".equals(op)
                 /* pl-1.6.30：「全部载入播放列表」—— 整库上千首要逐首推总线，
                    8s 一过页面就判失败，而 device 那边其实还在推、随后照样播出来 */
                 || "queue_all".equals(op)
@@ -1593,6 +1793,10 @@ public final class WebSrv {
                只读缓存，下一轮 status 就带真值回来（不然星标要等 8s TTL 才跟上）。 */
             if (op != null && op.startsWith("fav")) {
                 Fav.invalidate();
+            }
+            if ("play_playlist".equals(op) || "random_online".equals(op)
+                    || "play_rand_at".equals(op) || "queue_online".equals(op)) {
+                ssePush();
             }
             return r;
         }
@@ -1859,6 +2063,21 @@ public final class WebSrv {
                     m.put("curUrl", favReal[2]);
                 }
             }
+            /* ★ V3.0.0：设备端睡眠定时剩余时间与模式 */
+            int sleepLeft = 0;
+            String sleepMode = "";
+            if (sSleepTrack) {
+                sleepLeft = -1;
+                sleepMode = "track";
+            } else if (sSleepEndMs > 0L) {
+                long rem = (sSleepEndMs - System.currentTimeMillis() + 999L) / 1000L;
+                if (rem > 0L) {
+                    sleepLeft = (int) rem;
+                    sleepMode = "timer";
+                }
+            }
+            m.put("sleepLeftSec", sleepLeft);
+            m.put("sleepMode", sleepMode);
             o.put("music", m);
             o.put("queue", qb);
 
@@ -2113,6 +2332,134 @@ public final class WebSrv {
 
     /** 从 device 状态里抽 NAS MediaServer 基址（剥掉末段 /index.json）。缓存。 */
     private static volatile String sNasBase = null;
+
+    /** ★ V3.0.0：音乐源变更或重载索引时清除 sNasBase 及榜单/热搜缓存，避免陈旧缓存。 */
+    private static void clearNasCache() {
+        sNasBase = null;
+        sPlTs = 0L;
+        sPlJson = "";
+        sPlState = "idle";
+        sPlDetail.clear();
+        sHotTs = 0L;
+        sHotJson = "";
+    }
+
+    /** ★ V3.0.0：设置设备端睡眠定时（0/off/cancel 取消；track 播完当前曲停止；1..240 分钟倒计时）。 */
+    private static String setSleep(String raw) {
+        String v = (raw == null) ? "" : raw.trim().toLowerCase();
+        synchronized (SLEEP_LOCK) {
+            if (v.length() == 0 || "0".equals(v) || "off".equals(v) || "cancel".equals(v)) {
+                sSleepEndMs = 0L;
+                sSleepTrack = false;
+                sSleepTrackSig = "";
+                return "OK 已关闭睡眠定时";
+            }
+            if ("track".equals(v)) {
+                PlaySong s = PCtl.song();
+                String sig = (s == null) ? ""
+                        : (nz(s.getTitle()) + "|" + nz(s.getArtist()) + "|" + nz(s.getUrl()));
+                if (sig.replace("|", "").length() == 0) {
+                    return "ERR 当前没有在播曲目";
+                }
+                sSleepEndMs = 0L;
+                sSleepTrack = true;
+                sSleepTrackSig = sig;
+                ensureSleepThread();
+                return "OK 已设睡眠定时：播完当前这首后自动暂停";
+            }
+            int mins;
+            try {
+                mins = Integer.parseInt(v);
+            } catch (Throwable t) {
+                return "ERR 定时参数应为分钟数(1~240)、track 或 0";
+            }
+            if (mins <= 0) {
+                sSleepEndMs = 0L;
+                sSleepTrack = false;
+                sSleepTrackSig = "";
+                return "OK 已关闭睡眠定时";
+            }
+            if (mins > 240) {
+                mins = 240;
+            }
+            sSleepTrack = false;
+            sSleepTrackSig = "";
+            sSleepEndMs = System.currentTimeMillis() + mins * 60000L;
+            ensureSleepThread();
+            return "OK 睡眠定时：" + mins + " 分钟后自动暂停";
+        }
+    }
+
+    private static void ensureSleepThread() {
+        if (sSleepThread != null && sSleepThread.isAlive()) {
+            return;
+        }
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                int idleTicks = 0;
+                while (true) {
+                    try {
+                        Thread.sleep(1000L);
+                    } catch (Throwable ignore) {
+                    }
+                    boolean fire = false;
+                    String reason = "";
+                    synchronized (SLEEP_LOCK) {
+                        if (!sSleepTrack && sSleepEndMs <= 0L) {
+                            sSleepThread = null;
+                            return;
+                        }
+                        if (sSleepEndMs > 0L && System.currentTimeMillis() >= sSleepEndMs) {
+                            sSleepEndMs = 0L;
+                            fire = true;
+                            reason = "倒计时结束";
+                        } else if (sSleepTrack) {
+                            PlaySong cs = PCtl.song();
+                            String csig = (cs == null) ? ""
+                                    : (nz(cs.getTitle()) + "|" + nz(cs.getArtist()) + "|" + nz(cs.getUrl()));
+                            if (csig.length() > 0 && sSleepTrackSig.length() > 0 && !csig.equals(sSleepTrackSig)) {
+                                sSleepTrack = false;
+                                sSleepTrackSig = "";
+                                fire = true;
+                                reason = "当前曲目已播完";
+                            } else if (!PCtl.playingUi()) {
+                                idleTicks++;
+                                if (idleTicks >= 10) {
+                                    sSleepTrack = false;
+                                    sSleepTrackSig = "";
+                                    sSleepThread = null;
+                                    return;
+                                }
+                            } else {
+                                idleTicks = 0;
+                            }
+                        }
+                    }
+                    if (fire) {
+                        try {
+                            if ("当前曲目已播完".equals(reason)) {
+                                Thread.sleep(200L);
+                            }
+                            PCtl.pause();
+                            ssePush();
+                            Boot.log("sleep timer(" + reason + ") => paused");
+                        } catch (Throwable ex) {
+                            Boot.log("sleep timer pause: " + ex);
+                        }
+                        synchronized (SLEEP_LOCK) {
+                            if (!sSleepTrack && sSleepEndMs <= 0L) {
+                                sSleepThread = null;
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        }, "r1-sleep-timer");
+        t.setDaemon(true);
+        sSleepThread = t;
+        t.start();
+    }
     /** ★ pl-1.6.115：device /api/act 把返回统一包成 {"ok":true,"msg":"<原文>"} 信封。
      *  msg 若本身就是 JSON 对象（prog_list 的列表 / prog_addcur 的结果），
      *  拆开还原 —— 不然页面拿到的是二次编码的字符串，d.list 取不到。 */

@@ -1,7 +1,7 @@
 @echo off
 chcp 936>nul 2>nul
 setlocal ENABLEDELAYEDEXPANSION
-title R1 专用小智 一键安装工具 V2.0.5
+title R1 专用小智 一键安装工具 V3.0.0
 cd /d "%~dp0"
 
 rem  用法：
@@ -38,7 +38,7 @@ set "type="
 
 echo.
 echo  ==========================================================
-echo     斐讯 R1 专用小智  ——  一键安装工具   V2.0.5
+echo     斐讯 R1 专用小智  ——  一键安装工具   V3.0.0
 echo  ==========================================================
 echo   把「替换版小智」和「so 宿主」装进音箱，
 echo   保留原厂四麦的波束成形 / 降噪 / AGC / AEC。
@@ -132,8 +132,8 @@ echo.
 echo  ==================== 菜单 ====================
 echo   [1] 一键安装（so宿主 + 主包 + 控制台包 + 拉起）  推荐
 echo   [2] 只装 / 重装 so 宿主   （XiaoZhi_SoHost_V2.0.1.apk）
-echo   [3] 只装 / 升级 主包     （XiaoZhi_Unisound_V2.0.5.apk）
-echo   [4] 只装 / 升级 控制台包 （XiaoZhi_EchoService_V2.0.5.apk）
+echo   [3] 只装 / 升级 主包     （XiaoZhi_Unisound_V3.0.0.apk）
+echo   [4] 只装 / 升级 控制台包 （XiaoZhi_EchoService_V3.0.0.apk）
 echo   [5] 打开 Web 控制台
 echo   [6] 设置服务器地址（官方 / 本地自建）
 echo   [7] 重启小智      [8] 重启音箱

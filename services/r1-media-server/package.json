@@ -1,6 +1,6 @@
 {
   "name": "r1-media-server",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "R1XiaoZhi_MediaServer —— R1 小智云端媒体适配器（对接小柒音乐双路主备 + 在线有声书 + 网络电台 + 路径密钥鉴权）",
   "main": "server.js",
   "scripts": {

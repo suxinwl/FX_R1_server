@@ -1,12 +1,12 @@
 # FX_R1_server
 
-斐讯 R1 小智客户端与 **小柒音乐云端媒体服务** 部署集合（v2.0.0：已全面切换至小柒音乐上游，无需爱快 Docker 与 `lxserver`）。
+斐讯 R1 小智客户端与 **小柒音乐云端媒体服务** 部署集合（**V3.0.0**：全面对接小柒音乐 **6 平台**官方榜单与云端歌单、新增语音 `play_playlist` 精准点播与 R1 `:8080` 现代 Web 控制台，无需爱快 Docker 与 `lxserver`）。
 
 ## 目录
 
-- `services/r1-media-server/`：R1XiaoZhi_MediaServer v2.0.0 源码（对接小柒音乐双路主备、路径密钥鉴权、128k/192k 省带宽封顶、在线有声书与电台）与 Dockerfile。
+- `services/r1-media-server/`：R1XiaoZhi_MediaServer **v3.0.0** 源码（6 平台 `网易云/QQ/酷狗/酷我/咪咕/汽水` 官方榜单 + 云端自建歌单 + 智能榜单意图识别、小柒双路主备、路径密钥鉴权、128k/192k 省带宽封顶、在线有声书与电台）与 Dockerfile。
 - `deploy/cloud/`：**推荐云端部署包**，适配 20M 主机（`36.111.42.46 / xq.fz86.cn`）与 5M 备机（`59.36.165.33 / xq.suxinwl.com`），含单容器 Compose、`.env.example` 与 Nginx 模板。
-- `clients/Phicomm_R1_XiaoZhi_Client/release/`：V2.0.5 安装包与 ADB 一键安装器（零刷机直接适配云端地址）。
+- `clients/Phicomm_R1_XiaoZhi_Client/release/`：**V3.0.0** 安装包（`XiaoZhi_Unisound_V3.0.0.apk` + `XiaoZhi_EchoService_V3.0.0.apk` + `XiaoZhi_SoHost_V2.0.1.apk`）与 ADB 一键安装器（支持无损保留数据升级）。
 - `clients/Phicomm_R1_XiaoZhi_Client/source/`：小智客户端源码、smali 基线与构建脚本。
 - `tools/R1ConfigWifi/`：R1 热点 Wi-Fi 本地离线配网网页工具（仅在连接 R1 热点时本地使用）。
 - `deploy/ikuai/` & `third_party/lxserver/`：历史爱快/洛雪方案归档（已由云端小柒音乐方案替代）。
@@ -28,6 +28,6 @@
 推送 `main` 后，GitHub Actions（`.github/workflows/publish-r1-media.yml`）会先执行 `npm test`，通过后构建并发布：
 
 ```text
-ghcr.io/suxinwl/fx-r1-media-server:2.0.0
+ghcr.io/suxinwl/fx-r1-media-server:3.0.0
 ghcr.io/suxinwl/fx-r1-media-server:latest
 ```

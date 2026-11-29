@@ -39,18 +39,18 @@ jobs:
           context: services/r1-media-server
           load: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/fx-r1-media-server:2.0.0
+            ghcr.io/${{ github.repository_owner }}/fx-r1-media-server:3.0.0
             ghcr.io/${{ github.repository_owner }}/fx-r1-media-server:latest
       - name: Push image to GHCR
         run: |
-          docker push ghcr.io/${{ github.repository_owner }}/fx-r1-media-server:2.0.0
+          docker push ghcr.io/${{ github.repository_owner }}/fx-r1-media-server:3.0.0
           docker push ghcr.io/${{ github.repository_owner }}/fx-r1-media-server:latest
       - name: Export offline image bundle
         run: |
-          docker save ghcr.io/${{ github.repository_owner }}/fx-r1-media-server:2.0.0 | gzip -9 > fx-r1-media-server-2.0.0.tar.gz
+          docker save ghcr.io/${{ github.repository_owner }}/fx-r1-media-server:3.0.0 | gzip -9 > fx-r1-media-server-3.0.0.tar.gz
       - name: Upload offline image bundle
         uses: actions/upload-artifact@v4
         with:
-          name: fx-r1-media-server-2.0.0-bundle
-          path: fx-r1-media-server-2.0.0.tar.gz
+          name: fx-r1-media-server-3.0.0-bundle
+          path: fx-r1-media-server-3.0.0.tar.gz
           retention-days: 14

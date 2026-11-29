@@ -396,6 +396,139 @@ body.embed .top{display:none}
 body.embed .foot{display:none}
 body.embed #updBar{display:none}
 body.embed .wrap{max-width:none;padding:0 8px 8px}
+
+/* ================= V3.0.0 现代质感 + 6平台榜单 + 桌面响应式 + 迷你条 ================= */
+.card{transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:rgba(255,255,255,.15)}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+.btn.pri:hover{filter:brightness(1.06)}
+.cb:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2)}
+.li:hover{background:rgba(255,255,255,.055)}
+.li.cur:hover{background:rgba(34,211,238,.15)}
+.chip:hover{border-color:rgba(34,211,238,.45);color:var(--tx)}
+
+/* 顶栏睡眠定时胶囊 */
+.pill.sleep{margin-left:auto;cursor:pointer;background:rgba(251,191,36,.15);
+  border-color:rgba(251,191,36,.38);color:#fcd34d;font-variant-numeric:tabular-nums}
+.pill.sleep:hover{background:rgba(251,191,36,.24)}
+
+/* 音量微调步进 & 静音 */
+.volrow{gap:8px}
+.vstep{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card2);color:var(--tx);font-size:15px;font-weight:600;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit}
+.vstep:active{transform:scale(.92)}
+.vstep:hover{background:rgba(255,255,255,.14);border-color:rgba(34,211,238,.4)}
+.vstep.mute{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.12)}
+
+/* 队列内快速筛选 */
+.qfilt{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.qfilt input{padding:7px 10px;font-size:12px;border-radius:10px}
+.qfilt .qclr{flex:none;padding:6px 9px;font-size:11px;border-radius:9px}
+
+/* 6 平台榜单 & 云端歌单 */
+.pl-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:8px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pl-tabs::-webkit-scrollbar{display:none}
+.pl-tab{flex:none;padding:6px 12px;border-radius:99px;font-size:12px;color:var(--tx2);
+  background:rgba(255,255,255,.055);border:1px solid var(--line);cursor:pointer;white-space:nowrap;
+  transition:all .15s}
+.pl-tab:hover{color:var(--tx);border-color:rgba(255,255,255,.22)}
+.pl-tab.on{background:var(--grad);border-color:transparent;color:#08111c;font-weight:600}
+.pl-feat{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pl-fchip{padding:5px 10px;border-radius:99px;font-size:12px;cursor:pointer;
+  background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.25);color:#bae6fd;
+  display:inline-flex;align-items:center;gap:4px;transition:all .15s}
+.pl-fchip:hover{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.5);color:#fff}
+.pl-fchip:active{transform:scale(.95)}
+.pl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:290px;overflow-y:auto;padding-right:2px}
+.pl-grid::-webkit-scrollbar{width:4px}
+.pl-grid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:9px}
+.pl-tile{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer;
+  transition:background .15s,border-color .15s,transform .12s;min-width:0}
+.pl-tile:hover{background:rgba(255,255,255,.09);border-color:rgba(34,211,238,.36)}
+.pl-tile:active{transform:scale(.98)}
+.pl-tile .ptx{flex:1;min-width:0}
+.pl-tile .pt{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.pl-tile .ps{font-size:11px;color:var(--tx3);margin-top:2px;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-play{flex:none;width:30px;height:30px;border-radius:50%;border:none;background:rgba(34,211,238,.16);
+  color:var(--ac);font-size:12px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:all .15s}
+.pl-play:hover{background:var(--grad);color:#08111c;transform:scale(1.06)}
+.sbadge{display:inline-block;font-size:10px;padding:1px 5px;border-radius:5px;font-weight:600;line-height:1.35;flex:none}
+.sbadge.wy{background:rgba(239,68,68,.2);color:#fca5a5}
+.sbadge.tx{background:rgba(34,197,94,.2);color:#86efac}
+.sbadge.kg{background:rgba(59,130,246,.22);color:#93c5fd}
+.sbadge.kw{background:rgba(245,158,11,.22);color:#fcd34d}
+.sbadge.mg{background:rgba(236,72,153,.22);color:#f9a8d4}
+.sbadge.qs{background:rgba(34,211,238,.2);color:#67e8f9}
+.sbadge.user{background:rgba(139,92,246,.24);color:#c4b5fd}
+.pl-match{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 11px;margin-bottom:8px;border-radius:12px;
+  background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.34);font-size:12px;color:#bae6fd}
+
+/* 搜索分源 & 热搜词 */
+.src-bar{display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;margin-bottom:4px;scrollbar-width:none}
+.src-bar::-webkit-scrollbar{display:none}
+.src-chip{flex:none;padding:4px 9px;border-radius:99px;font-size:11px;color:var(--tx2);
+  background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer;white-space:nowrap}
+.src-chip.on{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.48);color:var(--ac);font-weight:600}
+.hot-bar{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.hot-chip{padding:3px 9px;border-radius:99px;font-size:11px;color:var(--tx2);
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);cursor:pointer}
+.hot-chip:hover{color:var(--ac);border-color:rgba(34,211,238,.35)}
+
+/* 全局悬浮迷你播放条（非播放页时显示） */
+#miniBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(62px + env(safe-area-inset-bottom));
+  z-index:28;align-items:center;gap:10px;padding:7px 10px;border-radius:16px;
+  background:rgba(16,23,36,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+#miniBar.show{display:flex}
+.mini-go{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.mini-cov{width:38px;height:38px;border-radius:10px;flex:none;overflow:hidden;position:relative;
+  background:conic-gradient(from 0deg,#1e293b,#334155,#0f172a,#1e293b);
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.1)}
+.mini-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.mini-cov img.on{display:block}
+.mini-cov.spin{animation:spin 8s linear infinite}
+.mini-tx{flex:1;min-width:0}
+.mini-t{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.mini-a{font-size:11px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-btn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(255,255,255,.08);color:var(--tx);display:grid;place-items:center;cursor:pointer}
+.mini-btn.pri{background:var(--grad);border:none;color:#08111c}
+.mini-btn svg{width:16px;height:16px;fill:currentColor}
+
+/* 睡眠定时弹窗 & 榜单详情弹窗 */
+.sleep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.plm-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.plm-head .plm-t{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plm-list{max-height:50vh;overflow-y:auto;margin:8px -4px 0;padding:0 4px}
+.plm-list::-webkit-scrollbar{width:5px}
+.plm-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:9px}
+
+/* 桌面端双栏响应式 + 悬浮药丸导航栏（移动端 100% 保持原样） */
+@media (min-width:900px){
+  body{padding-bottom:96px}
+  .wrap{max-width:1080px;padding:0 24px}
+  .top{margin:0 0 18px;border-radius:0 0 20px 20px;border-left:1px solid var(--line);border-right:1px solid var(--line);padding:14px 22px}
+  .play-grid{display:grid;grid-template-columns:420px minmax(0,1fr);gap:18px;align-items:start}
+  .play-left{position:sticky;top:86px}
+  .play-right .scroll{max-height:calc(100vh - 245px)}
+  .lrcbox.open{max-height:230px}
+  .music-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .music-span2{grid-column:1 / -1}
+  .pl-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:310px}
+  .tabbar{left:50%;right:auto;transform:translateX(-50%);bottom:16px;width:420px;border-radius:99px;
+    border:1px solid rgba(255,255,255,.15);box-shadow:0 14px 40px rgba(0,0,0,.55);padding-bottom:0;overflow:hidden}
+  .tabbar div{padding:9px 0 8px}
+  #miniBar{left:50%;right:auto;transform:translateX(-50%);width:420px;bottom:82px}
+  #toast{bottom:96px}
+}
+@media (min-width:1120px){
+  .pl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -409,163 +542,189 @@ body.embed .wrap{max-width:none;padding:0 8px 8px}
       <span class="dot" id="dot"></span>
       <span class="nm" id="dev">R1 小智</span>
       <span class="pill" id="wsPill">WS …</span>
+      <span class="pill sleep" id="sleepPill" style="display:none" onclick="openSleepDlg()"></span>
     </div>
     <div class="sub" id="sub">连接中…</div>
   </div>
 
   <!-- ================= Tab 1：正在播放 ================= -->
   <section id="s-play" class="on">
-    <div class="card">
-      <div class="np">
-        <div class="cover" id="cover">
-          <img id="npImg" alt="">
-          <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+    <div class="play-grid">
+      <div class="play-left">
+        <div class="card">
+          <div class="np">
+            <div class="cover" id="cover">
+              <img id="npImg" alt="">
+              <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+            </div>
+            <div class="meta">
+              <div class="tline"><div class="t" id="npT">—</div>
+                <span class="star" id="npStar" onclick="favToggleCur()">☆</span></div>
+              <div class="a" id="npA"> </div>
+              <div class="a2" id="npMeta"></div>
+              <!-- pl-1.6.29：码率 / 格式（含电台）——三路退化：Exo Format → URL 里的 /64k.mp3 → HEAD 探测 -->
+              <div class="a2 q" id="npQual"></div>
+              <span class="tag" id="npTag" style="visibility:hidden">本地音乐</span>
+            </div>
+          </div>
+          <div class="prog">
+            <div class="bar" id="prBox"><i id="npBar"></i><u id="prKnob"></u></div>
+            <div class="tm"><span id="npPos">0:00</span><span id="npDur">0:00</span></div>
+          </div>
+          <div class="ctl">
+            <div class="cb" id="bPrev" onclick="skip(-1)" title="上一首 (←)"><svg viewBox="0 0 24 24"><path d="M6 6h2.5v12H6zm3.5 6L18 6v12z"/></svg></div>
+            <div class="cb main" id="bPlay" onclick="togglePlay()" title="播放 / 暂停 (Space)"><svg id="icPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+            <div class="cb" id="bNext" onclick="skip(1)" title="下一首 (→)"><svg viewBox="0 0 24 24"><path d="M15.5 6H18v12h-2.5zM6 6l8.5 6L6 18z"/></svg></div>
+          </div>
+          <!-- 播放控制并入正在播放卡（v 顶栏合并）：暂停/继续 = 中间大键（togglePlay
+               播放中=暂停、空闲=继续/重播），不再单列重复按钮。 -->
+          <div class="btns" style="margin-top:12px">
+            <button class="btn pri" onclick="act('random', randomExtra())">随便听</button>
+            <button class="btn" onclick="playRandomOnlineQuick()">在线换一批</button>
+            <button class="btn" id="bSleep" onclick="openSleepDlg()">定时</button>
+            <button class="btn" id="bLrc" onclick="toggleLrc()">歌词</button>
+            <button class="btn" onclick="act('stop')">停止</button>
+            <button class="btn" onclick="act('reload')">重载索引</button>
+            <button class="btn" onclick="act('status')">播放在哪</button>
+          </div>
+          <!-- pl-1.6.17：滚轮/触屏翻歌词时记一下时间，5 秒内不让自动滚动抢（见 lrcTick） -->
+          <div class="lrcbox" id="lrcBox" onwheel="LRCUSR=Date.now()" ontouchmove="LRCUSR=Date.now()">
+            <div class="hd" id="lrcHd"></div>
+            <div id="lrcLines"></div>
+          </div>
+          <div class="moderow">
+            <span class="mlab">循环</span>
+            <div class="seg" id="segMode">
+              <div data-v="2" onclick="setMode(2)">顺序播放</div>
+              <div data-v="1" onclick="setMode(1)">随机</div>
+              <div data-v="3" onclick="setMode(3)">单曲循环</div>
+            </div>
+          </div>
+          <div class="note" id="npNote"></div>
         </div>
-        <div class="meta">
-          <div class="tline"><div class="t" id="npT">—</div>
-            <span class="star" id="npStar" onclick="favToggleCur()">☆</span></div>
-          <div class="a" id="npA"> </div>
-          <div class="a2" id="npMeta"></div>
-          <!-- pl-1.6.29：码率 / 格式（含电台）——三路退化：Exo Format → URL 里的 /64k.mp3 → HEAD 探测 -->
-          <div class="a2 q" id="npQual"></div>
-          <span class="tag" id="npTag" style="visibility:hidden">本地音乐</span>
-        </div>
-      </div>
-      <div class="prog">
-        <div class="bar" id="prBox"><i id="npBar"></i><u id="prKnob"></u></div>
-        <div class="tm"><span id="npPos">0:00</span><span id="npDur">0:00</span></div>
-      </div>
-      <div class="ctl">
-        <div class="cb" id="bPrev" onclick="skip(-1)"><svg viewBox="0 0 24 24"><path d="M6 6h2.5v12H6zm3.5 6L18 6v12z"/></svg></div>
-        <div class="cb main" id="bPlay" onclick="togglePlay()"><svg id="icPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-        <div class="cb" id="bNext" onclick="skip(1)"><svg viewBox="0 0 24 24"><path d="M15.5 6H18v12h-2.5zM6 6l8.5 6L6 18z"/></svg></div>
-      </div>
-      <!-- 播放控制并入正在播放卡（v 顶栏合并）：暂停/继续 = 中间大键（togglePlay
-           播放中=暂停、空闲=继续/重播），不再单列重复按钮。 -->
-      <div class="btns" style="margin-top:12px">
-        <button class="btn pri" onclick="act('random', randomExtra())">随便听</button>
-        <button class="btn" onclick="act('stop')">停止</button>
-        <button class="btn" onclick="act('reload')">重载索引</button>
-        <button class="btn" onclick="act('status')">播放在哪</button>
-        <!-- v pl-1.6.16：歌词（可折叠，当前行跟播放位置高亮） -->
-        <button class="btn" id="bLrc" onclick="toggleLrc()">歌词</button>
-      </div>
-      <!-- pl-1.6.17：滚轮/触屏翻歌词时记一下时间，5 秒内不让自动滚动抢（见 lrcTick） -->
-      <div class="lrcbox" id="lrcBox" onwheel="LRCUSR=Date.now()" ontouchmove="LRCUSR=Date.now()">
-        <div class="hd" id="lrcHd"></div>
-        <div id="lrcLines"></div>
-      </div>
-      <div class="moderow">
-        <span class="mlab">循环</span>
-        <div class="seg" id="segMode">
-          <div data-v="2" onclick="setMode(2)">顺序播放</div>
-          <div data-v="1" onclick="setMode(1)">随机</div>
-          <div data-v="3" onclick="setMode(3)">单曲循环</div>
-        </div>
-      </div>
-      <div class="note" id="npNote"></div>
-    </div>
 
-    <div class="card tight">
-      <div class="ttl">音量 <span class="hint" id="volHint">系统音量</span></div>
-      <div class="volrow">
-        <input type="range" id="vol" min="0" max="15" value="1" oninput="onVolDrag(this.value)">
-        <span class="v" id="volV">1 / 15</span>
-        <button class="btn sm" id="volApply" onclick="volApply()">应用</button>
+        <div class="card tight">
+          <div class="ttl">音量 <span class="hint" id="volHint">系统音量</span></div>
+          <div class="volrow">
+            <button class="vstep" id="volMute" onclick="volToggleMute()" title="静音 / 恢复 (M)">🔊</button>
+            <button class="vstep" onclick="volStepBy(-1)" title="音量减 1 (↓)">−</button>
+            <input type="range" id="vol" min="0" max="15" value="1" oninput="onVolDrag(this.value)">
+            <button class="vstep" onclick="volStepBy(1)" title="音量加 1 (↑)">+</button>
+            <span class="v" id="volV">1 / 15</span>
+            <button class="btn sm" id="volApply" onclick="volApply()">应用</button>
+          </div>
+          <div class="note" style="margin-top:6px">防误触：拖动只改显示，点「应用」才真正生效（3 秒不点自动还原）；点 −/+ 立即单格微调。</div>
+        </div>
       </div>
-      <div class="note" style="margin-top:6px">防误触：拖动只改显示，点「应用」才真正生效；
-        3 秒不点会自动还原到原音量。</div>
-    </div>
 
-    <div class="card">
-      <div class="ttl">播放队列 <span class="hint" id="qHint">点一下即播</span><span class="lnk" onclick="jumpCur()">定位当前</span></div>
-      <div class="scroll" id="queue"><div class="note" style="margin:0">—</div></div>
+      <div class="play-right">
+        <div class="card">
+          <div class="ttl">播放队列 <span class="hint" id="qHint">点一下即播</span><span class="lnk" onclick="jumpCur()">定位当前</span></div>
+          <div class="qfilt">
+            <input type="text" id="qFilt" placeholder="在当前队列中筛选歌名 / 歌手…" oninput="onQueueFilter(this.value)">
+            <button class="btn sm qclr" id="qFiltClr" style="display:none" onclick="clearQueueFilter()">✕</button>
+          </div>
+          <div class="scroll" id="queue"><div class="note" style="margin:0">—</div></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- ================= Tab 2：音乐 ================= -->
   <section id="s-music">
-    <div class="card">
-      <div class="ttl">电台 <span class="hint" id="radioHint"></span></div>
-      <div class="inline">
-        <input type="text" id="rKey" placeholder="搜台名（如 新闻 / 音乐）" oninput="filterRadio(this.value)">
-        <button class="btn sm" onclick="clearRadio()">清空</button>
+    <div class="music-grid">
+      <!-- ★ V3.0.0：6 平台官方榜单 & 云端歌单（酷狗 / 网易云 / QQ音乐 / 酷我 / 咪咕 / 汽水 + 小柒云端歌单） -->
+      <div class="card pl-card music-span2">
+        <div class="ttl">🏆 热门榜单 &amp; 云端歌单 <span class="hint" id="plHint">6 平台实时榜单 · 点 ▶ 直接播 · 点卡片看曲目</span><span class="lnk" onclick="plLoad(true)">刷新</span></div>
+        <div class="pl-feat" id="plFeatured"></div>
+        <div class="pl-tabs" id="plTabs"></div>
+        <div class="pl-grid" id="plGrid"><div class="note" style="margin:0;grid-column:1/-1">正在加载 6 平台榜单…</div></div>
       </div>
-      <div class="scroll r5" id="radios" style="margin-top:10px"><div class="note" style="margin:0">—</div></div>
-      <div class="btns" style="margin-top:10px">
-        <button class="btn" onclick="act('radio_all')">全部电台连播</button>
-      </div>
-    </div>
 
-    <div class="card">
-      <div class="ttl">搜索曲库 <span class="hint">留空点搜索 = 列全部；留空点「在线搜歌」= 随机 100 首；填了词点「在线搜歌」= 搜 NAS 全源</span></div>
-      <div class="inline">
-        <input type="text" id="qKey" placeholder="歌名 / 歌手（搜到的点一下就播）" onkeydown="if(event.key==='Enter')doSearch()">
-        <button class="btn sm" onclick="doSearch()">搜索</button>
-        <button class="btn sm" onclick="doSearchOnline()">在线搜歌</button>
+      <div class="card">
+        <div class="ttl">搜索曲库 <span class="hint">留空点搜索 = 列全部；留空点「在线搜歌」= 随机 100 首；支持 6 平台分源搜歌与搜榜单</span></div>
+        <div class="src-bar" id="srcChips"></div>
+        <div class="inline">
+          <input type="text" id="qKey" placeholder="歌名 / 歌手 / 榜单名（如 酷狗热歌榜、汽水热歌榜）" onkeydown="if(event.key==='Enter')doSearchSmart()">
+          <button class="btn sm pri" onclick="doSearchOnline()">在线搜歌</button>
+          <button class="btn sm" onclick="doSearch()">搜索</button>
+        </div>
+        <div class="hot-bar" id="hotChips"></div>
+        <!-- v1.3.196：一键把「当前搜索结果」整批排进播放列表。
+             以前想连播只能一首首点（点一条只播一条）。 -->
+        <div class="btns" style="margin-top:10px">
+          <button class="btn" onclick="queueAll()">全部载入播放列表</button>
+        </div>
+        <div class="scroll" id="qRes" style="margin-top:10px"></div>
       </div>
-      <!-- v1.3.196：一键把「当前搜索结果」整批排进播放列表。
-           以前想连播只能一首首点（点一条只播一条）。 -->
-      <div class="btns" style="margin-top:10px">
-        <button class="btn" onclick="queueAll()">全部载入播放列表</button>
-      </div>
-      <div class="scroll" id="qRes" style="margin-top:10px"></div>
-    </div>
 
-    <!-- ★ pl-1.6.42：我的收藏 —— 在听的 / 搜到的 / 队列里的歌都能点 ☆ 收进来，
-         整批可一键导入播放列表，也能跟小智说「播放我喜欢的歌」。 -->
-    <div class="card">
-      <!-- ★ pl-1.6.63：去掉「刷新」—— 收藏是 device 的主本，增删后本来就自动回拉，
-           这个链接反而是个「点了没变化」的假动作。 -->
-      <div class="ttl">我的收藏 <span class="hint" id="favHint">点 ☆ 收藏</span></div>
-      <div class="btns">
-        <button class="btn pri" id="btnFavPlay" onclick="favPlay()">导入播放列表并播放</button>
-        <button class="btn sm" onclick="favClear()">清空</button>
-        <input type="file" id="favFile" accept=".txt,text/plain" style="display:none" onchange="favImportFile(this)">
+      <div class="card">
+        <div class="ttl">电台 <span class="hint" id="radioHint"></span></div>
+        <div class="inline">
+          <input type="text" id="rKey" placeholder="搜台名（如 新闻 / 音乐）" oninput="filterRadio(this.value)">
+          <button class="btn sm" onclick="clearRadio()">清空</button>
+        </div>
+        <div class="scroll r5" id="radios" style="margin-top:10px"><div class="note" style="margin:0">—</div></div>
+        <div class="btns" style="margin-top:10px">
+          <button class="btn" onclick="act('radio_all')">全部电台连播</button>
+        </div>
       </div>
-      <div class="scroll r5" id="favList" style="margin-top:10px"><div class="note" style="margin:0">—</div></div>
-      <div class="note" style="margin-top:8px">收藏存在小智进程里（重启音箱也不丢）。
-        也能语音操作：「收藏这首歌」「我喜欢这首歌」「取消收藏」「播放我喜欢的歌」。</div>
-      <div class="row2" style="display:flex;gap:8px;margin-top:10px">
-        <button class="btn sm" style="flex:1" onclick="favExport()">备份歌单</button>
-        <button class="btn sm" id="btnFavImport" style="flex:1" onclick="$('favFile').click()">上传歌单</button>
+
+      <!-- ★ pl-1.6.42：我的收藏 —— 在听的 / 搜到的 / 队列里的歌都能点 ☆ 收进来，
+           整批可一键导入播放列表，也能跟小智说「播放我喜欢的歌」。 -->
+      <div class="card">
+        <!-- ★ pl-1.6.63：去掉「刷新」—— 收藏是 device 的主本，增删后本来就自动回拉，
+             这个链接反而是个「点了没变化」的假动作。 -->
+        <div class="ttl">我的收藏 <span class="hint" id="favHint">点 ☆ 收藏</span></div>
+        <div class="btns">
+          <button class="btn pri" id="btnFavPlay" onclick="favPlay()">导入播放列表并播放</button>
+          <button class="btn sm" onclick="favClear()">清空</button>
+          <input type="file" id="favFile" accept=".txt,text/plain" style="display:none" onchange="favImportFile(this)">
+        </div>
+        <div class="scroll r5" id="favList" style="margin-top:10px"><div class="note" style="margin:0">—</div></div>
+        <div class="note" style="margin-top:8px">收藏存在小智进程里（重启音箱也不丢）。
+          也能语音操作：「收藏这首歌」「我喜欢这首歌」「取消收藏」「播放我喜欢的歌」。</div>
+        <div class="row2" style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn sm" style="flex:1" onclick="favExport()">备份歌单</button>
+          <button class="btn sm" id="btnFavImport" style="flex:1" onclick="$('favFile').click()">上传歌单</button>
+        </div>
       </div>
-    </div>
 
-    <!-- ★ v1.3.288 / pl-1.6.117：节目（有声书）。搜索只列书名版本（不拉集），
-         点书名弹窗选集（仿重链接模式：首行=最近播放，后顺序显示，带内部集数搜索）；
-         收藏独立成「我的节目」，与「我的收藏」（歌曲）分开，且带最近播放集数+秒数记忆。 -->
-    <div class="card">
-      <div class="ttl">节目 <span class="hint">搜书名版本 · 点书名弹窗选集/搜内部集</span></div>
-      <div class="inline">
-        <input type="text" id="ebQ" placeholder="书名 / 主播，如：凡人修仙传 关彦之" oninput="ebSearchInput()">
-        <button class="btn sm" id="ebSearchBtn" onclick="ebSearchBtn()">搜索</button>
+      <div class="card">
+        <div class="ttl">直链播放</div>
+        <div class="inline">
+          <input type="text" id="qUrl" placeholder="http://…/song.mp3">
+          <button class="btn sm" onclick="act('play_url','url='+encodeURIComponent(v('qUrl')))">播放</button>
+        </div>
       </div>
-      <div class="note" id="ebHint" style="margin-top:8px">搜索只列书名版本（不拉集），点书名弹窗选集、搜内部集数点播。</div>
-      <div class="scroll r5 progbox" id="ebResults" style="margin-top:8px;max-height:236px;overflow-y:auto"><div class="note" style="margin:0">—</div></div>
 
-      <div class="ttl" style="margin-top:14px">在线节目 <span class="hint">在线收藏（与「我的收藏」分开）· 点书名弹窗</span></div>
-      <div class="scroll r5 progbox" id="ebProg" style="margin-top:8px;max-height:236px;overflow-y:auto"><div class="note" style="margin:0">—</div></div>
+      <!-- ★ v1.3.288 / pl-1.6.117：节目（有声书）。搜索只列书名版本（不拉集），
+           点书名弹窗选集（仿重链接模式：首行=最近播放，后顺序显示，带内部集数搜索）；
+           收藏独立成「我的节目」，与「我的收藏」（歌曲）分开，且带最近播放集数+秒数记忆。 -->
+      <div class="card music-span2">
+        <div class="ttl">节目 <span class="hint">搜书名版本 · 点书名弹窗选集/搜内部集</span></div>
+        <div class="inline">
+          <input type="text" id="ebQ" placeholder="书名 / 主播，如：凡人修仙传 关彦之" oninput="ebSearchInput()">
+          <button class="btn sm" id="ebSearchBtn" onclick="ebSearchBtn()">搜索</button>
+        </div>
+        <div class="note" id="ebHint" style="margin-top:8px">搜索只列书名版本（不拉集），点书名弹窗选集、搜内部集数点播。</div>
+        <div class="scroll r5 progbox" id="ebResults" style="margin-top:8px;max-height:236px;overflow-y:auto"><div class="note" style="margin:0">—</div></div>
 
-      <!-- ★ v1.2.0：本地节目（NAS 有声书目录）。与上面「在线节目」并列：
-           只拉书名（点开才拉集），合集先列子书、再进子书列分集，带返回按钮；
-           记忆按子书各存一份（NAS 侧 files/ab_local_pos.json），父级同时显示各子项记忆。 -->
-      <div class="ttl" style="margin-top:14px">本地节目 <span class="hint">NAS 有声书目录 · 点书名展开 · 带记忆</span></div>
-      <div class="inline">
-        <input type="text" id="ablQ" placeholder="搜本地书名 / 子书，如：三体" oninput="ablSearchInput()">
-        <button class="btn sm" id="ablBtn" onclick="ablSearchBtn()">搜索</button>
-        <!-- v1.3.0：手动校验一次（NAS 重扫过但页面还挂着缓存时用） -->
-        <button class="btn sm" onclick="ablLoad('',true)">刷新</button>
-      </div>
-      <div class="note" id="ablHint" style="margin-top:8px">—</div>
-      <div class="scroll r5 progbox" id="ablList" style="margin-top:8px;max-height:236px;overflow-y:auto"><div class="note" style="margin:0">—</div></div>
-    </div>
+        <div class="ttl" style="margin-top:14px">在线节目 <span class="hint">在线收藏（与「我的收藏」分开）· 点书名弹窗</span></div>
+        <div class="scroll r5 progbox" id="ebProg" style="margin-top:8px;max-height:236px;overflow-y:auto"><div class="note" style="margin:0">—</div></div>
 
-    <div class="card">
-      <div class="ttl">直链播放</div>
-      <div class="inline">
-        <input type="text" id="qUrl" placeholder="http://…/song.mp3">
-        <button class="btn sm" onclick="act('play_url','url='+encodeURIComponent(v('qUrl')))">播放</button>
+        <!-- ★ v1.2.0：本地节目（NAS 有声书目录）。与上面「在线节目」并列：
+             只拉书名（点开才拉集），合集先列子书、再进子书列分集，带返回按钮；
+             记忆按子书各存一份（NAS 侧 files/ab_local_pos.json），父级同时显示各子项记忆。 -->
+        <div class="ttl" style="margin-top:14px">本地节目 <span class="hint">NAS 有声书目录 · 点书名展开 · 带记忆</span></div>
+        <div class="inline">
+          <input type="text" id="ablQ" placeholder="搜本地书名 / 子书，如：三体" oninput="ablSearchInput()">
+          <button class="btn sm" id="ablBtn" onclick="ablSearchBtn()">搜索</button>
+          <!-- v1.3.0：手动校验一次（NAS 重扫过但页面还挂着缓存时用） -->
+          <button class="btn sm" onclick="ablLoad('',true)">刷新</button>
+        </div>
+        <div class="note" id="ablHint" style="margin-top:8px">—</div>
+        <div class="scroll r5 progbox" id="ablList" style="margin-top:8px;max-height:236px;overflow-y:auto"><div class="note" style="margin:0">—</div></div>
       </div>
     </div>
   </section>
@@ -989,6 +1148,19 @@ body.embed .wrap{max-width:none;padding:0 8px 8px}
   </section>
 </div>
 
+<!-- ★ V3.0.0：全局悬浮迷你播放条（在音乐 / 闹钟 / 设置页随时控制播放与返回） -->
+<div id="miniBar">
+  <div class="mini-go" onclick="tab('play')">
+    <div class="mini-cov" id="miniCov"><img id="miniImg" alt=""></div>
+    <div class="mini-tx">
+      <div class="mini-t" id="miniT">—</div>
+      <div class="mini-a" id="miniA"></div>
+    </div>
+  </div>
+  <button class="mini-btn pri" id="miniPlay" onclick="togglePlay()" title="播放 / 暂停"><svg id="miniPlayIc" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+  <button class="mini-btn" id="miniNext" onclick="skip(1)" title="下一首"><svg viewBox="0 0 24 24"><path d="M15.5 6H18v12h-2.5zM6 6l8.5 6L6 18z"/></svg></button>
+</div>
+
 <nav class="tabbar">
   <div class="on" data-t="play" onclick="tab('play')">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>播放
@@ -1042,6 +1214,50 @@ body.embed .wrap{max-width:none;padding:0 8px 8px}
     <div class="btns" style="margin-top:12px">
       <button class="btn" onclick="alPickRandom()">默认（随机一首）</button>
       <button class="btn pri" onclick="alPickClose()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ★ V3.0.0：6 平台榜单 & 云端歌单曲目预览弹窗 -->
+<div id="plModal" style="display:none;position:fixed;inset:0;z-index:85;background:rgba(4,7,12,.76);
+  backdrop-filter:blur(8px);padding:20px 14px;overflow:auto" onclick="if(event.target===this)plCloseModal()">
+  <div class="modal" style="max-width:560px;width:94vw;margin:20px auto">
+    <div class="plm-head">
+      <span class="sbadge" id="plmBadge">榜单</span>
+      <div class="plm-t" id="plmTitle">榜单曲目</div>
+      <button class="btn sm" onclick="plCloseModal()">✕</button>
+    </div>
+    <div class="note" id="plmHint" style="margin:0 0 8px">点任意一首 = 从这一首起顺序播整张榜单</div>
+    <div class="btns">
+      <button class="btn pri" id="plmPlayOrd" onclick="plPlayCurrent(false, 1)">▶ 顺序播放全部</button>
+      <button class="btn" id="plmPlayShf" onclick="plPlayCurrent(true, 1)">🔀 随机播放全部</button>
+    </div>
+    <input type="text" id="plmQ" placeholder="在榜单中筛选歌名 / 歌手…" oninput="plRenderModalTracks()" style="margin-top:10px">
+    <div class="plm-list" id="plmList"><div class="note" style="margin:0">加载中…</div></div>
+  </div>
+</div>
+
+<!-- ★ V3.0.0：设备端睡眠定时弹窗 -->
+<div id="sleepModal" style="display:none;position:fixed;inset:0;z-index:86;background:rgba(4,7,12,.76);
+  backdrop-filter:blur(8px);padding:20px 14px;overflow:auto" onclick="if(event.target===this)closeSleepDlg()">
+  <div class="modal" style="max-width:400px;width:92vw;margin:12vh auto">
+    <div class="modal-t">🌙 睡眠定时 <span class="hint" id="sleepDlgSt" style="margin-left:auto;font-weight:400;color:var(--tx2)">未开启</span></div>
+    <div class="note" style="margin-top:0">定时运行在音箱本机，关闭网页或锁屏也会准时暂停。</div>
+    <div class="sleep-grid">
+      <button class="btn" onclick="sleepSet(15)">15 分钟</button>
+      <button class="btn" onclick="sleepSet(30)">30 分钟</button>
+      <button class="btn" onclick="sleepSet(45)">45 分钟</button>
+      <button class="btn" onclick="sleepSet(60)">60 分钟</button>
+      <button class="btn" onclick="sleepSet(90)">90 分钟</button>
+      <button class="btn" onclick="sleepSet('track')">播完当前这首</button>
+    </div>
+    <div class="inline" style="margin-top:10px">
+      <input type="number" id="sleepCustom" min="1" max="240" placeholder="自定义分钟（1~240）">
+      <button class="btn sm pri" onclick="sleepSetCustom()">设定</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn dgr" id="sleepOffBtn" onclick="sleepSet(0)">关闭定时</button>
+      <button class="btn" onclick="closeSleepDlg()">完成</button>
     </div>
   </div>
 </div>
@@ -1958,9 +2174,10 @@ function tab(t) {
   if (t === "alarm") loadAlarm();
   // 重启后 player 起得晚：进播放/音乐页时立刻重试一次 WS 并补数据，别干等 5s 轮询
   if (t === "play" || t === "music") { wsInit(); wsAsk("get_info"); wsAsk("list"); }
-  if (t === "music") { loadFav(); }          // pl-1.6.42：进音乐页就拉一次收藏
+  if (t === "music") { loadFav(); plLoad(false); hotLoad(); }          // pl-1.6.42 + V3.0.0：进音乐页拉收藏、6平台榜单与热搜
   /* 进这页就采，别等轮询；pl-1.6.79：日志从独立 tab 搬到这里，顺手拉一次 */
   if (t === "set") { loadDev(); loadBt(); loadSvc(); renderEngine(); loadLog(); }
+  updateMiniBar();
 }
 
 /* ---------- 开关 ---------- */
@@ -2090,6 +2307,47 @@ function volSend(val) {
 
 /* 回填音量：① 值无效(-1)不回填 ② 刚拖过 2.5s 内不回填（否则取整误差会把滑块拽回去）
    ③ pl-1.6.0：待应用期间一律不回填 —— 滑块在用户手里，轮询不许抢 */
+var volMutePrev = 3;
+function volPaintMute(v) {
+  var m = $("volMute");
+  if (!m) return;
+  if (v <= 0) { m.className = "vstep mute"; m.textContent = "🔇"; }
+  else { m.className = "vstep"; m.textContent = "🔊"; volMutePrev = v; }
+}
+/* ★ V3.0.0：音量 ±1 单格即时微调 + 静音/恢复（与防误触滑块互补） */
+function volStepBy(delta) {
+  if (volTimer) { clearTimeout(volTimer); volTimer = null; }
+  volPending = false;
+  var el = $("vol");
+  var mv = +(el.max || 15);
+  var cur = volApplied >= 0 ? volApplied : (+el.value || 0);
+  var nv = Math.max(0, Math.min(mv, cur + delta));
+  el.value = nv;
+  volApplied = nv;
+  volSetTs = Date.now();
+  $("volV").textContent = nv + " / " + mv;
+  var b = $("volApply");
+  if (b) { b.classList.remove("hot"); b.textContent = "应用"; }
+  volPaintMute(nv);
+  volSend(nv);
+}
+function volToggleMute() {
+  var el = $("vol");
+  var mv = +(el.max || 15);
+  var cur = volApplied >= 0 ? volApplied : (+el.value || 0);
+  var target = (cur > 0) ? 0 : Math.max(1, Math.min(mv, volMutePrev || 3));
+  if (cur > 0) volMutePrev = cur;
+  if (volTimer) { clearTimeout(volTimer); volTimer = null; }
+  volPending = false;
+  el.value = target;
+  volApplied = target;
+  volSetTs = Date.now();
+  $("volV").textContent = target + " / " + mv;
+  var b = $("volApply");
+  if (b) { b.classList.remove("hot"); b.textContent = "应用"; }
+  volPaintMute(target);
+  volSend(target);
+}
 function applyVol(v, mv, hint) {
   if (v == null || v < 0) return;
   if (volPending) return;
@@ -2101,6 +2359,7 @@ function applyVol(v, mv, hint) {
   volApplied = v;
   $("volV").textContent = v + " / " + (el.max || 15);
   $("volHint").textContent = hint;
+  volPaintMute(v);
 }
 /* 循环模式：pl-1.2.0 起用**原厂真值** —— AbsPlayer.setPlayMode 只认
    1/2/3（1=列表随机 2=列表循环/顺序 3=单曲循环，见 Constant.PLAY_MODE_*），
@@ -2908,6 +3167,19 @@ function paintFavCur() {
 }
 
 /* ---------- 音乐 tab ---------- */
+var SRCF = "all";       // V3.0.0：6 平台分源筛选（all/wy/tx/kg/kw/mg/qs）
+function doSearchSmart() {
+  /* 云端优先：选了具体平台，或本地曲库为空时回车默认走在线搜歌 */
+  if (SRCF !== "all") { doSearchOnline(); return; }
+  var ss = (S && S.music && S.music.sources) ? S.music.sources : [];
+  var locN = 0;
+  for (var i = 0; i < ss.length; i++) {
+    var u = String((ss[i] && ss[i].url) || "");
+    if (u.indexOf("/r1/") < 0) locN += (+ss[i].tracks || 0);
+  }
+  if (locN <= 0) { doSearchOnline(); return; }
+  doSearch();
+}
 function doSearch(ol, rnd) {
   var k = v("qKey").trim();
   // ★ 关键词留空 = 列全部曲库（服务端 matchTracks 遇到空串返回全部）
@@ -2916,6 +3188,11 @@ function doSearch(ol, rnd) {
   if (DEMO) {
     renderSearch({
       total: 2,
+      online: ol ? {
+        total: 2,
+        list: [{ title: k || "晴天", artist: "周杰伦", source: "wy", rid: "186016", album: "叶惠美", duration: "04:29" },
+               { title: "稻香", artist: "周杰伦", source: "tx", rid: "003aAYrm3GE0Ac", album: "魔杰座", duration: "03:43" }]
+      } : null,
       list: [{ index: 1, title: "晴天", artist: "周杰伦", url: "http://192.168.2.189:8100/music/demo1.mp3" },
              { index: 2, title: "稻香", artist: "周杰伦", url: "http://192.168.2.189:8100/music/demo2.mp3" }]
     });
@@ -2929,6 +3206,7 @@ function doSearch(ol, rnd) {
   fetch("/api/search?k=" + encodeURIComponent(k)
     + (k ? "" : ("&limit=" + (QLIM || 0) + "&shuffle=1"))
     + (ol ? ("&online=1&olimit=" + OLIM) : "")
+    + (ol && SRCF && SRCF !== "all" ? ("&source=" + encodeURIComponent(SRCF)) : "")
     + (rnd ? "&random=1" : ""))
     .then(function (r) { return r.json(); })
     .then(function (o) { renderSearch(o); })
@@ -2949,6 +3227,13 @@ function renderSearch(o) {
   var ol = (o.online && o.online.list) ? o.online.list : [];
   SRES_ON = ol;
   var html = "";
+  if (o.online && o.online.matchedPlaylist) {
+    var mp = o.online.matchedPlaylist;
+    window._PL_MATCH = { kind: mp.kind || "board", source: mp.source || "", id: mp.id || "", name: mp.name || "" };
+    html += '<div class="pl-match"><div>🏆 已命中榜单：<b>' + esc(mp.name || "")
+      + '</b> <span class="sbadge ' + escAttr(mp.source || "user") + '">' + esc(plSrcLabel(mp.source)) + '</span></div>'
+      + '<button class="btn sm pri" onclick="plPlayByObj(window._PL_MATCH, false, 1)">顺序播整榜</button></div>';
+  }
   if (ol.length) {
     var ont = o.online.total || ol.length;
     // v1.3.178：random 批（关键词留空点的在线搜歌）vs 关键词在线搜索结果 —— 行为不同：
@@ -2958,14 +3243,15 @@ function renderSearch(o) {
       + (isRnd
         ? ("在线随机 " + ont + " 首（每次都是新的一批；点 ▶ 播它，并把这一整批排进播放列表）")
         : ("在线搜到 " + ont + " 首" + (ont > ol.length ? "，列前 " + ol.length : "")
-           + "（NAS 全源，点 ▶ 播放）"))
+           + "（" + (SRCF === "all" ? "6 平台聚合" : plSrcLabel(SRCF)) + "，点 ▶ 播放）"))
       + "</div>";
     html += ol.map(function (it, j) {
       var go = (it.ri === 0 || it.ri > 0) ? ("playRandAt(" + j + ")") : ("playOnlineRes(" + j + ")");
+      var sb = it.source ? ('<span class="sbadge ' + escAttr(it.source) + '" style="margin-right:4px">' + esc(plSrcLabel(it.source)) + '</span>') : "";
       return '<div class="li" onclick="' + go + '" data-sr-title="' + escAttr(it.title || "") + '" data-sr-artist="' + escAttr(it.artist || "") + '">'
         + '<div class="n" style="color:var(--ac)">▶</div>'
         + '<div class="tx"><div class="a">' + esc(it.title || "") + "</div>"
-        + '<div class="b">' + esc(it.artist || "")
+        + '<div class="b">' + sb + esc(it.artist || "")
         + (it.album ? " · " + esc(it.album) : "")
         + (it.duration ? " · " + esc(it.duration) : "")
         + "</div></div>"
@@ -4504,6 +4790,7 @@ function load() {
       renderNp();
       devRender();
     }
+    sleepSync(m);
 
     $("dev").textContent = "R1 小智";
     $("kIp").textContent = S.ip || "—";
@@ -4988,6 +5275,7 @@ function renderNp() {
       if ((RADIOS[i].name || RADIOS[i].title) === t) { curRadio = t; break; }
     }
   }
+  updateMiniBar();
 }
 
 /* 渲染队列（v1.3.163：8080 在就用它的 list，不在就用自有 /api/queue）
@@ -5000,6 +5288,21 @@ function renderNp() {
        ③ 真要重建 ⇒ 先记 scrollTop 再原样还原；
        ④ 不再自动滚到当前曲 —— 想跳就点标题右边的「定位当前」。 */
 var qLastSig = "", qLastListSig = "", qLastCur = -2, qLastCurAbs = -2;
+var qFiltTxt = "";
+function onQueueFilter(val) {
+  qFiltTxt = String(val || "").trim().toLowerCase();
+  var c = $("qFiltClr");
+  if (c) c.style.display = qFiltTxt ? "" : "none";
+  renderQueue(true);
+}
+function clearQueueFilter() {
+  qFiltTxt = "";
+  var inp = $("qFilt");
+  if (inp) inp.value = "";
+  var c = $("qFiltClr");
+  if (c) c.style.display = "none";
+  renderQueue(true);
+}
 function qName(it, i) {
   /* ★ pl-1.6.98：favCustom 开时，播放列表优先显示收藏自定义原名。
      队列项只有 device 推的真名（tracks[0]=rtitle）→ 用 (真名,歌手) 去 FAVRT 反查原名；
@@ -5035,7 +5338,7 @@ function renderQueue(force) {
   var cur = wsOK ? PIDX : (Q.cur == null ? -1 : (Q.cur - qs));
   var curAbs = wsOK ? PIDX : (Q.cur == null ? -1 : Q.cur);
   var lsig = qListSig(use);
-  var sig = lsig + "|" + cur;
+  var sig = lsig + "|" + cur + "|f:" + qFiltTxt;
   if (!force && sig === qLastSig) { return; }                 // ①
   if (!use.length) {
     box.innerHTML = '<div class="note" style="margin:0">' + (wsOK
@@ -5044,7 +5347,7 @@ function renderQueue(force) {
     qLastSig = sig; qLastListSig = lsig; qLastCur = cur;
     return;
   }
-  if (!force && lsig === qLastListSig && box.children.length === use.length) {  // ②
+  if (!force && !qFiltTxt && lsig === qLastListSig && box.children.length === use.length) {  // ②
     var old = box.querySelector(".li.cur");
     if (old) { old.className = "li"; }
     if (cur >= 0 && cur < box.children.length) { box.children[cur].className = "li cur"; }
@@ -5059,10 +5362,16 @@ function renderQueue(force) {
     return;
   }
   var st = box.scrollTop;                                     // ③
-  var nMiss = 0;
-  box.innerHTML = use.map(function (it, i) {
+  var nMiss = 0, nShow = 0;
+  var rowsHtml = [];
+  for (var i = 0; i < use.length; i++) {
+    var it = use[i] || {};
     var nm = qName(it, i);
     var ar = it.artist || it.singer || "";
+    if (qFiltTxt && nm.toLowerCase().indexOf(qFiltTxt) < 0 && ar.toLowerCase().indexOf(qFiltTxt) < 0) {
+      continue;
+    }
+    nShow++;
     var real = it.n ? (it.n - 1) : i;      // 真实曲库下标（0-based）
     /* ★ pl-1.6.67：收藏里「播到才解析」的那批（device 给的占位地址 /r/fav?k=）——
        还没解析成功的行**红底**标出，点它不再硬播（多半 404 直接跳走），而是切到
@@ -5085,7 +5394,7 @@ function renderQueue(force) {
        （跳去音乐页搜），红底行没有 🔗、也不能「退出」，跟长按那套两条路。
        现在统一：点整行 / 🔗 都开重链接弹窗，✕ 只退出（不删收藏）。 */
     if (rlMarked(nm, ar) || miss) {
-      return '<div class="li miss' + (i === cur ? " cur" : "") + '" onclick="rlOpenQ(' + i + ')">'
+      rowsHtml.push('<div class="li miss' + (i === cur ? " cur" : "") + '" onclick="rlOpenQ(' + i + ')">'
         + '<div class="n">' + (it.n || (i + 1)) + "</div>"
         + '<div class="tx"><div class="a">' + esc(nm) + "</div>"
         + '<div class="b">' + (sub ? sub + " · " : "")
@@ -5094,22 +5403,27 @@ function renderQueue(force) {
         + "</div></div>"
         + '<div class="fix" onclick="event.stopPropagation();rlOpenQ(' + i + ')">🔗</div>'
         + '<div class="del" onclick="event.stopPropagation();rlIgnoreQ(' + i + ')">✕</div>'
-        + "</div>";
+        + "</div>");
+    } else {
+      rowsHtml.push('<div class="li' + (i === cur ? " cur" : "") + '" onclick="playAt(' + i + "," + real + ')">'
+        + '<div class="n">' + (it.n || (i + 1)) + "</div>"
+        + '<div class="tx"><div class="a">' + esc(nm) + "</div>"
+        + (sub ? '<div class="b">' + sub + "</div>" : "") + "</div>"
+        /* pl-1.6.42：队列里看到的歌也能收 —— 队列条目带 url，收下来就能直接播 */
+        + starHtml(nm, ar, "favToggleQ(" + i + ")")
+        + "</div>");
     }
-    return '<div class="li' + (i === cur ? " cur" : "") + '" onclick="playAt(' + i + "," + real + ')">'
-      + '<div class="n">' + (it.n || (i + 1)) + "</div>"
-      + '<div class="tx"><div class="a">' + esc(nm) + "</div>"
-      + (sub ? '<div class="b">' + sub + "</div>" : "") + "</div>"
-      /* pl-1.6.42：队列里看到的歌也能收 —— 队列条目带 url，收下来就能直接播 */
-      + starHtml(nm, ar, "favToggleQ(" + i + ")")
-      + "</div>";
-  }).join("");
+  }
+  box.innerHTML = rowsHtml.length
+    ? rowsHtml.join("")
+    : '<div class="note" style="margin:0">队列中没有匹配「' + esc(qFiltTxt) + '」的歌曲</div>';
   // 列表整张换了：当前曲也变了 ⇒ 定位到当前曲；否则还原原来的滚动位置
-  if (cur >= 0 && curAbs !== qLastCurAbs) { queueScrollTo(box, cur); } else { box.scrollTop = st; }
+  if (!qFiltTxt && cur >= 0 && curAbs !== qLastCurAbs) { queueScrollTo(box, cur); } else { box.scrollTop = st; }
   qLastSig = sig; qLastListSig = lsig; qLastCur = cur; qLastCurAbs = curAbs;
   var tot = (Q.total || use.length);
   var qs0 = wsOK ? 0 : (Q.start || 0);
-  $("qHint").textContent = (nMiss ? "红底 = 自动没配上，点它在线挑一版 · " : "点一下即播 · ")
+  $("qHint").textContent = (qFiltTxt ? ("筛选 " + nShow + " / " + use.length + " 首 · ") : "")
+    + (nMiss ? "红底 = 自动没配上，点它在线挑一版 · " : "点一下即播 · ")
     + "长按歌名可重链接 · "
     + (tot > use.length
         ? ("第 " + (qs0 + 1) + "–" + (qs0 + use.length) + " 首 / 共 " + tot + " 首")
@@ -6350,6 +6664,524 @@ setInterval(function () {
   var qi = $('ablQ');
   if (qi) qi.onkeydown = function (e) { if (e.keyCode === 13) ablSearchBtn(); };
   ablLoad('');
+})();
+
+/* ============================================================
+   V3.0.0：6 平台榜单 & 云端歌单 + 睡眠定时 + 悬浮迷你条 + PC 快捷键
+   ============================================================ */
+var PL_SRC_NAMES = {
+  all: "聚合", wy: "网易云", tx: "QQ音乐", kg: "酷狗",
+  kw: "酷我", mg: "咪咕", qs: "汽水", user: "云端歌单"
+};
+function plSrcLabel(s) { return PL_SRC_NAMES[s] || s || "榜单"; }
+
+var PL_DATA = null;
+var PL_TAB = "featured";
+var PL_LOADING = false;
+var PL_MOD = { item: null, list: [] };
+
+var PL_DEMO = {
+  state: "done",
+  platforms: [
+    { id: "wy", name: "网易云" }, { id: "tx", name: "QQ音乐" },
+    { id: "kg", name: "酷狗" }, { id: "kw", name: "酷我" },
+    { id: "mg", name: "咪咕" }, { id: "qs", name: "汽水" }
+  ],
+  featured: [
+    { kind: "board", source: "kg", id: "8888", name: "酷狗TOP500" },
+    { kind: "board", source: "kg", id: "52144", name: "酷狗抖音热歌榜" },
+    { kind: "board", source: "wy", id: "19723756", name: "网易云飙升榜" },
+    { kind: "board", source: "wy", id: "3778678", name: "网易云热歌榜" },
+    { kind: "board", source: "tx", id: "26", name: "QQ热歌榜" },
+    { kind: "board", source: "qs", id: "qs_hot", name: "汽水热歌榜" },
+    { kind: "board", source: "kw", id: "16", name: "酷我热歌榜" },
+    { kind: "board", source: "mg", id: "27553319", name: "咪咕热歌榜" }
+  ],
+  boards: {
+    wy: [{ id: "19723756", name: "云音乐飙升榜", source: "wy", kind: "board" }, { id: "3778678", name: "云音乐热歌榜", source: "wy", kind: "board" }, { id: "3779629", name: "云音乐新歌榜", source: "wy", kind: "board" }],
+    tx: [{ id: "26", name: "热歌榜", source: "tx", kind: "board" }, { id: "62", name: "飙升榜", source: "tx", kind: "board" }, { id: "27", name: "新歌榜", source: "tx", kind: "board" }],
+    kg: [{ id: "8888", name: "酷狗TOP500", source: "kg", kind: "board" }, { id: "6666", name: "酷狗飙升榜", source: "kg", kind: "board" }, { id: "52144", name: "抖音热歌榜", source: "kg", kind: "board" }],
+    kw: [{ id: "16", name: "酷我热歌榜", source: "kw", kind: "board" }, { id: "93", name: "酷我飙升榜", source: "kw", kind: "board" }, { id: "158", name: "抖音热歌榜", source: "kw", kind: "board" }],
+    mg: [{ id: "27553319", name: "尖叫热歌榜", source: "mg", kind: "board" }, { id: "27553408", name: "尖叫新歌榜", source: "mg", kind: "board" }],
+    qs: [{ id: "qs_hot", name: "汽水热歌榜", source: "qs", kind: "board" }]
+  },
+  userPlaylists: [{ id: "1", name: "我的红心歌单", source: "user", kind: "user", trackCount: 28 }]
+};
+
+function plLoad(fresh) {
+  if (DEMO) {
+    PL_DATA = PL_DEMO;
+    plRender();
+    return;
+  }
+  if (!fresh && PL_DATA && PL_DATA.state === "done") {
+    plRender();
+    return;
+  }
+  if (PL_LOADING && !fresh) return;
+  PL_LOADING = true;
+  var hint = $("plHint");
+  if (hint) hint.textContent = fresh ? "正在刷新 6 平台榜单…" : "正在加载 6 平台榜单…";
+  var tries = 0;
+  function poll(isFirst) {
+    fetch("/api/playlists" + (isFirst && fresh ? "?fresh=1" : ""))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.state === "pending" && tries++ < 18) {
+          setTimeout(function () { poll(false); }, 600);
+          return;
+        }
+        PL_LOADING = false;
+        if (!d || d.state === "err") {
+          if (hint) hint.textContent = (d && d.msg) ? d.msg : "榜单加载失败";
+          var g = $("plGrid");
+          if (g && !PL_DATA) g.innerHTML = '<div class="note" style="margin:0;grid-column:1/-1">' + esc((d && d.msg) || "加载失败，请点右上角刷新") + '</div>';
+          return;
+        }
+        PL_DATA = d;
+        plRender();
+      })
+      .catch(function () {
+        PL_LOADING = false;
+        if (hint) hint.textContent = "拉取榜单失败";
+      });
+  }
+  poll(true);
+}
+
+function plRender() {
+  var d = PL_DATA;
+  if (!d) return;
+  var featBox = $("plFeatured"), tabBox = $("plTabs"), grid = $("plGrid"), hint = $("plHint");
+  var feats = d.featured || [];
+  if (featBox) {
+    featBox.innerHTML = feats.map(function (it, i) {
+      return '<div class="pl-fchip" onclick="plPlayFeat(' + i + ')" title="一键按序播放：' + escAttr(it.name || "") + '">'
+        + '<span class="sbadge ' + escAttr(it.source || "wy") + '">' + esc(plSrcLabel(it.source)) + '</span>'
+        + '<span>' + esc(it.name || "") + '</span></div>';
+    }).join("");
+  }
+  var tabs = [
+    { id: "featured", label: "精选" },
+    { id: "wy", label: "网易云" },
+    { id: "tx", label: "QQ音乐" },
+    { id: "kg", label: "酷狗" },
+    { id: "kw", label: "酷我" },
+    { id: "mg", label: "咪咕" },
+    { id: "qs", label: "汽水" },
+    { id: "user", label: "云端歌单" + ((d.userPlaylists && d.userPlaylists.length) ? (" (" + d.userPlaylists.length + ")") : "") }
+  ];
+  if (tabBox) {
+    tabBox.innerHTML = tabs.map(function (t) {
+      return '<div class="pl-tab' + (PL_TAB === t.id ? " on" : "") + '" onclick="plSelectTab(\'' + t.id + '\')">'
+        + esc(t.label) + '</div>';
+    }).join("");
+  }
+  var items = [];
+  var allBoards = [];
+  if (Array.isArray(d.boards)) {
+    allBoards = d.boards;
+  } else if (d.boards && typeof d.boards === "object") {
+    for (var bk in d.boards) {
+      if (d.boards.hasOwnProperty(bk) && Array.isArray(d.boards[bk])) {
+        for (var bj = 0; bj < d.boards[bk].length; bj++) allBoards.push(d.boards[bk][bj]);
+      }
+    }
+  }
+  if (PL_TAB === "featured") {
+    items = feats.slice();
+  } else if (PL_TAB === "user") {
+    items = (d.userPlaylists || []).map(function (u) {
+      return { kind: "user", source: "user", id: String(u.id || ""), name: u.name || "云端歌单", trackCount: u.trackCount || 0 };
+    });
+  } else {
+    for (var i = 0; i < allBoards.length; i++) {
+      var b = allBoards[i] || {};
+      if (b.source !== PL_TAB) continue;
+      items.push({
+        kind: b.kind || "board",
+        source: b.source || PL_TAB,
+        id: String(b.bangId || b.id || ""),
+        name: b.name || "",
+        updateFreq: b.update || b.updateFreq || ""
+      });
+    }
+  }
+  window._PL_ITEMS = items;
+  if (hint) {
+    hint.textContent = "6 平台共 " + allBoards.length + " 个榜单 · 点 ▶ 直接播 · 点卡片预览曲目";
+  }
+  if (!grid) return;
+  if (!items.length) {
+    grid.innerHTML = '<div class="note" style="margin:0;grid-column:1/-1">'
+      + (PL_TAB === "user" ? "云端暂无自建歌单（可在小柒音乐中创建歌单）" : "该平台暂时没有返回榜单，点右上角刷新试试")
+      + '</div>';
+    return;
+  }
+  grid.innerHTML = items.map(function (it, idx) {
+    var sub = '<span class="sbadge ' + escAttr(it.source || "user") + '">' + esc(plSrcLabel(it.source)) + '</span>';
+    if (it.trackCount) sub += '<span>' + it.trackCount + ' 首</span>';
+    else if (it.updateFreq) sub += '<span>' + esc(it.updateFreq) + '</span>';
+    else sub += '<span>官方实时榜</span>';
+    return '<div class="pl-tile" onclick="plOpenByIdx(' + idx + ')">'
+      + '<div class="ptx"><div class="pt">' + esc(it.name || "") + '</div><div class="ps">' + sub + '</div></div>'
+      + '<button class="pl-play" title="顺序播放此榜单" onclick="event.stopPropagation();plPlayByIdx(' + idx + ', false)">▶</button>'
+      + '</div>';
+  }).join("");
+}
+
+function plSelectTab(t) {
+  PL_TAB = t;
+  plRender();
+}
+function plPlayFeat(i) {
+  var feats = (PL_DATA && PL_DATA.featured) ? PL_DATA.featured : [];
+  if (!feats[i]) return;
+  plPlayByObj(feats[i], false, 1);
+}
+function plPlayByIdx(i, shuffle) {
+  var items = window._PL_ITEMS || [];
+  if (!items[i]) return;
+  plPlayByObj(items[i], !!shuffle, 1);
+}
+function plOpenByIdx(i) {
+  var items = window._PL_ITEMS || [];
+  if (!items[i]) return;
+  plOpenModal(items[i]);
+}
+function plPlayByObj(it, shuffle, start) {
+  if (!it) return;
+  if (DEMO) {
+    toast("[演示] 正在" + (shuffle ? "随机" : "顺序") + "播放「" + (it.name || "") + "」" + (start > 1 ? (" 第 " + start + " 首起") : ""));
+    return;
+  }
+  var p = "name=" + encodeURIComponent(it.name || "")
+    + "&kind=" + encodeURIComponent(it.kind || "board")
+    + "&source=" + encodeURIComponent(it.source || "")
+    + "&id=" + encodeURIComponent(it.id || "")
+    + "&shuffle=" + (shuffle ? "1" : "0")
+    + "&start=" + (start || 1);
+  toast("正在加载「" + (it.name || "榜单") + "」…");
+  act("play_playlist", p).then(function (r) {
+    if (r && r.ok) {
+      setTimeout(function () { loadQueue(); load(); }, 1000);
+      setTimeout(function () { loadQueue(); load(); }, 2800);
+    }
+  });
+}
+
+function plOpenModal(it) {
+  PL_MOD = { item: it, list: [] };
+  var m = $("plModal");
+  if (!m) return;
+  m.style.display = "block";
+  var b = $("plmBadge");
+  if (b) { b.className = "sbadge " + (it.source || "user"); b.textContent = plSrcLabel(it.source); }
+  if ($("plmTitle")) $("plmTitle").textContent = it.name || "榜单曲目";
+  if ($("plmHint")) $("plmHint").textContent = "正在拉取榜单曲目…";
+  if ($("plmQ")) $("plmQ").value = "";
+  if ($("plmList")) $("plmList").innerHTML = '<div class="note" style="margin:0">正在加载曲目列表…</div>';
+  if (DEMO) {
+    PL_MOD.list = [
+      { title: "晴天", artist: "周杰伦", source: it.source || "wy", rid: "186016", album: "叶惠美", duration: "04:29" },
+      { title: "孤勇者", artist: "陈奕迅", source: it.source || "wy", rid: "1901371647", album: "孤勇者", duration: "04:16" },
+      { title: "起风了", artist: "买辣椒也用券", source: it.source || "wy", rid: "1330348068", album: "起风了", duration: "05:25" }
+    ];
+    plRenderModalTracks();
+    return;
+  }
+  var reqBody = JSON.stringify({ kind: it.kind || "board", source: it.source || "", id: it.id || "", q: it.name || "", n: 100 });
+  fetch("/api/playlist/detail", { method: "POST", headers: { "Content-Type": "application/json" }, body: reqBody })
+    .then(function (r) { return r.json(); })
+    .then(function (st) {
+      var key = (st && st.key) ? st.key : ((it.kind || "board") + "|" + (it.source || "") + "|" + (it.id || "") + "|" + (it.name || ""));
+      var tries = 0;
+      function poll() {
+        if ($("plModal").style.display === "none") return;
+        fetch("/api/playlist/detail/result?key=" + encodeURIComponent(key))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.state === "pending" && tries++ < 20) {
+              setTimeout(poll, 450);
+              return;
+            }
+            if (!d || d.state === "err") {
+              if ($("plmHint")) $("plmHint").textContent = (d && d.msg) ? d.msg : "拉取失败";
+              if ($("plmList")) $("plmList").innerHTML = '<div class="note" style="margin:0">' + esc((d && d.msg) || "拉取榜单曲目失败") + '</div>';
+              return;
+            }
+            PL_MOD.list = d.list || [];
+            plRenderModalTracks();
+          })
+          .catch(function () {
+            if ($("plmList")) $("plmList").innerHTML = '<div class="note" style="margin:0">拉取异常，请重试</div>';
+          });
+      }
+      poll();
+    })
+    .catch(function () {
+      if ($("plmList")) $("plmList").innerHTML = '<div class="note" style="margin:0">请求失败</div>';
+    });
+}
+function plCloseModal() {
+  var m = $("plModal");
+  if (m) m.style.display = "none";
+}
+function plPlayCurrent(shuffle, start) {
+  if (!PL_MOD || !PL_MOD.item) return;
+  plPlayByObj(PL_MOD.item, !!shuffle, start || 1);
+  plCloseModal();
+}
+function plRenderModalTracks() {
+  var box = $("plmList"), hint = $("plmHint");
+  if (!box) return;
+  var list = (PL_MOD && PL_MOD.list) ? PL_MOD.list : [];
+  var kw = ($("plmQ") ? $("plmQ").value : "").trim().toLowerCase();
+  var html = [], shown = 0;
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i] || {};
+    var t = it.title || "", a = it.artist || "";
+    if (kw && t.toLowerCase().indexOf(kw) < 0 && a.toLowerCase().indexOf(kw) < 0) continue;
+    shown++;
+    html.push('<div class="li" onclick="plPlayCurrent(false, ' + (i + 1) + ')">'
+      + '<div class="n">' + (i + 1) + '</div>'
+      + '<div class="tx"><div class="a">' + esc(t) + '</div>'
+      + '<div class="b">' + esc(a) + (it.album ? " · " + esc(it.album) : "") + (it.duration ? " · " + esc(it.duration) : "") + '</div></div>'
+      + starHtml(t, a, "favTogglePl(" + i + ")")
+      + '</div>');
+  }
+  if (hint) {
+    hint.textContent = list.length
+      ? ("共 " + list.length + " 首" + (kw ? (" · 匹配 " + shown + " 首") : "") + " · 点任意一首从该首起顺序播整榜")
+      : "榜单暂无曲目";
+  }
+  box.innerHTML = html.length ? html.join("") : '<div class="note" style="margin:0">没有匹配的曲目</div>';
+}
+function favTogglePl(j) {
+  var it = (PL_MOD && PL_MOD.list) ? PL_MOD.list[j] : null;
+  if (!it) return;
+  favToggle({
+    title: it.title || "", artist: it.artist || "", source: it.source || "",
+    rid: it.rid || "", album: it.album || "", duration: it.duration || ""
+  });
+  setTimeout(plRenderModalTracks, 750);
+}
+
+/* ---------- 搜索 6 平台分源 + 热搜词 ---------- */
+function srcRender() {
+  var box = $("srcChips");
+  if (!box) return;
+  var srcs = ["all", "wy", "tx", "kg", "kw", "mg", "qs"];
+  box.innerHTML = srcs.map(function (s) {
+    return '<div class="src-chip' + (SRCF === s ? " on" : "") + '" onclick="srcSelect(\'' + s + '\')">'
+      + esc(plSrcLabel(s)) + '</div>';
+  }).join("");
+}
+function srcSelect(s) {
+  SRCF = s;
+  srcRender();
+  if (v("qKey").trim()) doSearchOnline();
+}
+var HOT_LOADED = false;
+function hotLoad() {
+  var box = $("hotChips");
+  if (!box || HOT_LOADED) return;
+  if (DEMO) {
+    HOT_LOADED = true;
+    hotRender(["周杰伦", "邓紫棋", "林俊杰", "酷狗热歌榜", "网易云飙升榜", "汽水热歌榜"]);
+    return;
+  }
+  fetch("/api/hot").then(function (r) { return r.json(); }).then(function (d) {
+    var words = (d && (d.list || d.words)) || [];
+    if (words.length) {
+      HOT_LOADED = true;
+      hotRender(words.slice(0, 12));
+    } else if (d && d.pending) {
+      setTimeout(hotLoad, 1500);
+    }
+  }).catch(function () {});
+}
+function hotRender(words) {
+  var box = $("hotChips");
+  if (!box || !words || !words.length) return;
+  var clean = [];
+  for (var i = 0; i < words.length; i++) {
+    var w = words[i];
+    var kw = (typeof w === "string") ? w : (w.word || w.keyword || w.name || "");
+    if (kw) clean.push(kw);
+  }
+  window._HOT_WORDS = clean;
+  if (!clean.length) return;
+  box.innerHTML = '<span style="font-size:11px;color:var(--tx3);padding:3px 2px">热搜：</span>'
+    + clean.map(function (kw, idx) {
+      return '<div class="hot-chip" onclick="hotPickIdx(' + idx + ')">' + esc(kw) + '</div>';
+    }).join("");
+}
+function hotPickIdx(i) {
+  var kw = (window._HOT_WORDS && window._HOT_WORDS[i]) || "";
+  if (!kw) return;
+  if ($("qKey")) $("qKey").value = kw;
+  doSearchOnline();
+}
+
+/* ---------- 在线换一批快捷按钮 ---------- */
+function playRandomOnlineQuick() {
+  toast("正在从 6 平台曲库随机换一批…");
+  act("random_online", "count=" + (OLIM || 100)).then(function (r) {
+    if (r && r.ok) {
+      setTimeout(function () { loadQueue(); load(); }, 1200);
+      setTimeout(function () { loadQueue(); load(); }, 3000);
+    }
+  });
+}
+
+/* ---------- 设备端睡眠定时 ---------- */
+var SLEEP_LEFT = 0, SLEEP_MODE = "", SLEEP_SYNC_TS = 0;
+function sleepFmt(sec) {
+  var s = Math.max(0, sec | 0);
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  var p = function (x) { return x < 10 ? ("0" + x) : String(x); };
+  return h > 0 ? (h + ":" + p(m) + ":" + p(r)) : (m + ":" + p(r));
+}
+function sleepSync(m) {
+  if (!m) return;
+  if (m.sleepMode != null) {
+    SLEEP_MODE = String(m.sleepMode || "");
+    SLEEP_LEFT = (m.sleepLeftSec != null) ? (m.sleepLeftSec | 0) : 0;
+    SLEEP_SYNC_TS = Date.now();
+    sleepPaint();
+  }
+}
+function sleepPaint() {
+  var pill = $("sleepPill"), btn = $("bSleep"), st = $("sleepDlgSt"), off = $("sleepOffBtn");
+  var txt = "";
+  if (SLEEP_MODE === "track") {
+    txt = "🌙 本曲完停";
+  } else if (SLEEP_MODE === "timer" && SLEEP_LEFT > 0) {
+    txt = "🌙 " + sleepFmt(SLEEP_LEFT);
+  }
+  if (pill) {
+    pill.style.display = txt ? "" : "none";
+    if (txt) pill.textContent = txt;
+  }
+  if (btn) btn.textContent = txt ? txt : "定时";
+  if (st) st.textContent = txt ? ("运行中 · " + txt) : "未开启";
+  if (off) off.style.display = txt ? "" : "none";
+}
+function openSleepDlg() {
+  sleepPaint();
+  var m = $("sleepModal");
+  if (m) m.style.display = "block";
+}
+function closeSleepDlg() {
+  var m = $("sleepModal");
+  if (m) m.style.display = "none";
+}
+function sleepSet(val) {
+  if (DEMO) {
+    if (val === 0) { SLEEP_MODE = ""; SLEEP_LEFT = 0; toast("[演示] 已关闭睡眠定时"); }
+    else if (val === "track") { SLEEP_MODE = "track"; SLEEP_LEFT = -1; toast("[演示] 播完当前这首后暂停"); }
+    else { SLEEP_MODE = "timer"; SLEEP_LEFT = (+val) * 60; toast("[演示] " + val + " 分钟后自动暂停"); }
+    sleepPaint();
+    closeSleepDlg();
+    return;
+  }
+  act("sleep", "v=" + encodeURIComponent(String(val))).then(function (r) {
+    if (r && r.ok) {
+      if (val === 0) { SLEEP_MODE = ""; SLEEP_LEFT = 0; }
+      else if (val === "track") { SLEEP_MODE = "track"; SLEEP_LEFT = -1; }
+      else { SLEEP_MODE = "timer"; SLEEP_LEFT = (+val) * 60; }
+      sleepPaint();
+      closeSleepDlg();
+      setTimeout(load, 500);
+    }
+  });
+}
+function sleepSetCustom() {
+  var n = parseInt(v("sleepCustom"), 10);
+  if (!n || n < 1 || n > 240) { toast("请输入 1~240 之间的分钟数"); return; }
+  sleepSet(n);
+}
+setInterval(function () {
+  if (SLEEP_MODE === "timer" && SLEEP_LEFT > 0) {
+    SLEEP_LEFT--;
+    if (SLEEP_LEFT <= 0) { SLEEP_MODE = ""; setTimeout(load, 1000); }
+    sleepPaint();
+  }
+}, 1000);
+
+/* ---------- 全局悬浮迷你播放条 ---------- */
+function updateMiniBar() {
+  var bar = $("miniBar");
+  if (!bar) return;
+  var t = (MI && MI.title) ? MI.title : "";
+  var show = (curTab !== "play") && !!t;
+  bar.className = show ? "show" : "";
+  if (!show) return;
+  if ($("miniT")) $("miniT").textContent = t;
+  if ($("miniA")) $("miniA").textContent = (MI && MI.artist) ? MI.artist : (PH === "playing" ? "正在播放" : "已暂停");
+  var cov = $("miniCov"), img = $("miniImg");
+  if (cov) cov.className = "mini-cov" + (PH === "playing" ? " spin" : "");
+  if (img) {
+    if (QPIC && !QRADIO) {
+      if (img.getAttribute("src") !== QPIC) img.src = QPIC;
+      img.className = "on";
+    } else {
+      img.className = "";
+    }
+  }
+  var ic = $("miniPlayIc");
+  if (ic) {
+    ic.innerHTML = (PH === "playing" || PH === "loading")
+      ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+  }
+}
+
+/* ---------- PC 键盘快捷键 ---------- */
+document.addEventListener("keydown", function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+  if (e.key === "Escape") {
+    plCloseModal();
+    closeSleepDlg();
+    hideQR();
+    return;
+  }
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) {
+    return;
+  }
+  if ($("plModal") && $("plModal").style.display === "block") return;
+  if ($("sleepModal") && $("sleepModal").style.display === "block") return;
+  if (e.key === " " || e.code === "Space") {
+    e.preventDefault();
+    togglePlay();
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    skip(-1);
+  } else if (e.key === "ArrowRight") {
+    e.preventDefault();
+    skip(1);
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    volStepBy(1);
+  } else if (e.key === "ArrowDown") {
+    e.preventDefault();
+    volStepBy(-1);
+  } else if (e.key === "m" || e.key === "M") {
+    e.preventDefault();
+    volToggleMute();
+  } else if (e.key === "/") {
+    e.preventDefault();
+    tab('music');
+    setTimeout(function () { if ($("qKey")) $("qKey").focus(); }, 60);
+  }
+});
+
+(function () {
+  srcRender();
+  if (curTab === "music") { plLoad(false); hotLoad(); }
+  updateMiniBar();
 })();
 </script>
 </body>

@@ -125,6 +125,18 @@ select option{background:#111a24;color:var(--tx)}
 .vol span{font-size:11px;color:var(--tx3);flex:none}
 input[type=range]{flex:1;accent-color:var(--ac)}
 
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{padding:6px 11px;border-radius:99px;background:var(--card2);border:1px solid var(--line);
+  font-size:12px;color:var(--tx2);cursor:pointer;user-select:none}
+.chip.on{background:linear-gradient(135deg,rgba(34,211,238,.20),rgba(129,140,248,.20));
+  border-color:rgba(34,211,238,.45);color:var(--tx);font-weight:600}
+.bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.bcard{padding:10px 11px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  cursor:pointer;transition:border-color .15s,background .15s}
+.bcard:hover,.bcard.on{border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.09)}
+.bcard .bn{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcard .bs{font-size:11px;color:var(--tx3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* 管理员登录遮罩 */
 .login-mask{position:fixed;inset:0;z-index:100;background:rgba(8,12,20,.92);backdrop-filter:blur(18px);
   display:none;align-items:center;justify-content:center;padding:20px}
@@ -163,8 +175,36 @@ input[type=range]{flex:1;accent-color:var(--ac)}
     </div>
     <div class="tabs">
       <div class="tab on" data-t="lib">曲库试听</div>
-      <div class="tab" data-t="src">小柒音源 &amp; R1 接入</div>
+      <div class="tab" data-t="charts">🏆 6 平台榜单</div>
+      <div class="tab" data-t="src">小柒音源 &amp; R1</div>
     </div>
+  </div>
+
+  <!-- ---------- 6 平台榜单 & 云端歌单 ---------- -->
+  <div class="card" id="pgCharts" style="display:none">
+    <div class="ttl">
+      <span>6 平台实时榜单 &amp; 云端歌单</span>
+      <span class="hint"><a href="#" id="bChartsFresh">刷新目录</a></span>
+    </div>
+    <div class="chips" id="chTabs">
+      <div class="chip on" data-p="featured">精选</div>
+      <div class="chip" data-p="wy">网易云</div>
+      <div class="chip" data-p="tx">QQ音乐</div>
+      <div class="chip" data-p="kg">酷狗</div>
+      <div class="chip" data-p="kw">酷我</div>
+      <div class="chip" data-p="mg">咪咕</div>
+      <div class="chip" data-p="qs">汽水</div>
+      <div class="chip" data-p="user">云端歌单</div>
+    </div>
+    <div class="bgrid" id="chGrid"><div class="note">载入中…</div></div>
+    <div id="chDetailWrap" style="display:none;border-top:1px solid var(--line);padding-top:12px;margin-top:4px">
+      <div class="ttl">
+        <span id="chDetailTtl">—</span>
+        <button class="btn sm pri" id="bSetPool">设为默认在线池</button>
+      </div>
+      <div class="scroll" id="chTracks" style="max-height:42vh"></div>
+    </div>
+    <div class="note">R1 V3.0.0 语音直接说「播放酷狗热歌榜 / 网易云飙升榜 / 汽水热歌榜 / QQ热歌榜」即可整榜顺序播放，也可在 R1 <code>:8080</code> 控制台音乐页直接点选。</div>
   </div>
 
   <!-- ---------- 曲库 ---------- -->
@@ -195,7 +235,7 @@ input[type=range]{flex:1;accent-color:var(--ac)}
       <button class="btn sm" id="bCopyStandby">复制备链</button>
     </div>
     <div class="note">
-      将上方地址填入 R1 控制台（<code>:8080</code>）音乐源即可，<b>无需修改或重刷 V2.0.5 APK</b>。<br>
+      将上方地址填入 R1 控制台（<code>:8080</code>）音乐源即可；兼容 <b>V2.0.5</b>（零刷机），升级 <b>V3.0.0</b> 可解锁 6 平台榜单语音/网页整榜控制与新版体验。<br>
       默认采用 <code>http://.../r1/&lt;密钥&gt;/index.json</code> 规避 Android 5.1 证书与 301 问题；重置密钥后旧链接立即失效。
     </div>
 
@@ -268,8 +308,8 @@ input[type=range]{flex:1;accent-color:var(--ac)}
   </div>
 
   <div class="foot">
-    <b>R1XiaoZhi_MediaServer v2.0.0</b> · 小柒音乐云端适配版（无爱快 / 无 lxserver 依赖）<br>
-    改过开关 / 换一批后，可在 R1 控制台执行 <code>op=reload</code> 刷新曲库。
+    <b>R1XiaoZhi_MediaServer V3.0.0</b> · 小柒音乐 6 平台云端适配版（无爱快 / 无 lxserver 依赖）<br>
+    改过开关 / 换一批 / 设榜单在线池后，可在 R1 控制台执行 <code>op=reload</code> 刷新曲库。
   </div>
 </div>
 
@@ -898,13 +938,127 @@ au.ontimeupdate = function () {
 };
 au.onerror = function () { msg('播放失败，请到「小柒音源」页运行五步自检', 'err'); };
 $('vol').oninput = function () { au.volume = (+$('vol').value || 0) / 100; };
+/* ---------------- 6 平台榜单 & 云端歌单 ---------------- */
+var CH_CAT = null, CH_PLAT = 'featured', CH_CUR = null, CH_TRACKS = [];
+
+async function loadCharts(fresh) {
+  $('chGrid').innerHTML = '<div class="note">正在拉取 6 平台榜单目录…</div>';
+  try {
+    CH_CAT = await apiFetch('/api/playlists?source=all' + (fresh ? '&fresh=1' : ''));
+    renderChartGrid();
+  } catch (e) {
+    $('chGrid').innerHTML = '<div class="note">拉取失败：' + esc(e.message) + '</div>';
+  }
+}
+
+function renderChartGrid() {
+  if (!CH_CAT) return;
+  var items = [];
+  if (CH_PLAT === 'featured') {
+    items = (CH_CAT.featured || []).map(function (x) {
+      return { kind: 'board', source: x.source, id: x.id, name: x.name, sub: x.sub || x.platformName || x.source };
+    });
+  } else if (CH_PLAT === 'user') {
+    items = (CH_CAT.userPlaylists || []).map(function (x) {
+      return { kind: 'user', source: 'cloud', id: x.id, name: x.name, sub: '云端歌单 · ' + (x.trackCount || 0) + ' 首' };
+    });
+  } else {
+    items = (CH_CAT.boards || []).filter(function (b) { return b.source === CH_PLAT; }).map(function (x) {
+      return { kind: 'board', source: x.source, id: x.bangId || x.id, name: x.name, sub: (x.platformName || x.source) + (x.update ? ' · ' + x.update : '') };
+    });
+  }
+  if (!items.length) {
+    $('chGrid').innerHTML = '<div class="note" style="grid-column:1/-1">' + (CH_PLAT === 'user' ? '服务账号下暂无云端歌单' : '该平台暂无榜单') + '</div>';
+    return;
+  }
+  $('chGrid').innerHTML = items.map(function (it, idx) {
+    var active = CH_CUR && CH_CUR.kind === it.kind && CH_CUR.source === it.source && CH_CUR.id === it.id;
+    return '<div class="bcard' + (active ? ' on' : '') + '" data-ci="' + idx + '">'
+      + '<div class="bn">' + esc(it.name) + '</div>'
+      + '<div class="bs">' + esc(it.sub) + '</div></div>';
+  }).join('');
+  $('chGrid').onclick = function (e) {
+    var card = e.target.closest ? e.target.closest('.bcard') : null;
+    if (!card) return;
+    openChart(items[+card.getAttribute('data-ci')]);
+  };
+}
+
+async function openChart(it) {
+  if (!it) return;
+  CH_CUR = it;
+  renderChartGrid();
+  $('chDetailWrap').style.display = '';
+  $('chDetailTtl').textContent = it.name + ' · 加载中…';
+  $('chTracks').innerHTML = '<div class="note">正在拉取曲目…</div>';
+  try {
+    var qs = '/api/playlist?kind=' + encodeURIComponent(it.kind)
+      + '&source=' + encodeURIComponent(it.source)
+      + '&id=' + encodeURIComponent(it.id)
+      + '&q=' + encodeURIComponent(it.name)
+      + '&n=100';
+    var r = await apiFetch(qs);
+    if (!r || !r.ok) {
+      $('chDetailTtl').textContent = it.name;
+      $('chTracks').innerHTML = '<div class="note">' + esc((r && r.error) || '加载失败') + '</div>';
+      return;
+    }
+    CH_TRACKS = r.list || [];
+    $('chDetailTtl').textContent = (r.name || it.name) + '（' + CH_TRACKS.length + ' 首）';
+    $('chTracks').innerHTML = CH_TRACKS.map(function (t, i) {
+      return '<div class="li" data-ti="' + i + '">'
+        + '<div class="n">' + (i + 1) + '</div>'
+        + '<div class="tx"><div class="a">' + esc(t.title) + '</div>'
+        + '<div class="b">' + esc([t.artist, t.album, t.duration].filter(Boolean).join(' · ')) + '</div></div>'
+        + '<div class="plus" title="试听">▶</div></div>';
+    }).join('');
+    $('chTracks').onclick = function (e) {
+      var row = e.target.closest ? e.target.closest('.li') : null;
+      if (!row) return;
+      play(CH_TRACKS[+row.getAttribute('data-ti')], 'online');
+    };
+  } catch (e) {
+    $('chTracks').innerHTML = '<div class="note">加载失败：' + esc(e.message) + '</div>';
+  }
+}
+
+$('bChartsFresh').onclick = function (e) { e.preventDefault(); loadCharts(true); };
+Array.prototype.forEach.call(document.querySelectorAll('#chTabs .chip'), function (c) {
+  c.onclick = function () {
+    Array.prototype.forEach.call(document.querySelectorAll('#chTabs .chip'), function (x) { x.className = 'chip'; });
+    c.className = 'chip on';
+    CH_PLAT = c.getAttribute('data-p');
+    renderChartGrid();
+  };
+});
+$('bSetPool').onclick = async function () {
+  if (!CH_CUR) return;
+  this.disabled = true;
+  msg('正在将「' + CH_CUR.name + '」写入在线默认池…');
+  try {
+    var r = await apiFetch('/api/pool/load-playlist', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: CH_CUR.kind, source: CH_CUR.source, id: CH_CUR.id, name: CH_CUR.name, n: 100 }),
+    });
+    if (r && r.ok) {
+      msg('已将「' + (r.name || CH_CUR.name) + '」（' + r.total + ' 首）设为默认在线池！在 R1 执行重载索引生效');
+      loadLib(false);
+    } else {
+      msg((r && (r.error || r.err)) || '设置失败', 'err');
+    }
+  } catch (e) { msg('设置失败：' + e.message, 'err'); }
+  this.disabled = false;
+};
+
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
   t.onclick = function () {
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.className = 'tab'; });
     t.className = 'tab on';
-    var lib = t.getAttribute('data-t') === 'lib';
-    $('pgLib').style.display = lib ? '' : 'none';
-    $('pgSrc').style.display = lib ? 'none' : '';
+    var w = t.getAttribute('data-t');
+    $('pgLib').style.display = w === 'lib' ? '' : 'none';
+    $('pgCharts').style.display = w === 'charts' ? '' : 'none';
+    $('pgSrc').style.display = w === 'src' ? '' : 'none';
+    if (w === 'charts' && !CH_CAT) loadCharts(false);
   };
 });
 

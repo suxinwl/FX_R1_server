@@ -25,7 +25,17 @@ const REQ_TIMEOUT = parseInt(process.env.XQ_TIMEOUT_MS || '12000', 10) || 12000;
 const SEARCH_TIMEOUT = parseInt(process.env.XQ_SEARCH_TIMEOUT_MS || '8000', 10) || 8000;
 const HEALTH_TIMEOUT = parseInt(process.env.XQ_HEALTH_TIMEOUT_MS || '5000', 10) || 5000;
 const FAILOVER_COOLDOWN_MS = parseInt(process.env.XQ_FAILOVER_COOLDOWN_MS || '30000', 10) || 30000;
-const UA = 'R1XiaoZhi-MediaServer/2.0 (XiaoQi-Adapter)';
+const UA = 'R1XiaoZhi-MediaServer/3.0 (XiaoQi-Adapter)';
+
+const PLATFORMS = ['wy', 'tx', 'kg', 'kw', 'mg', 'qs'];
+const PLATFORM_NAMES = {
+  wy: '网易云',
+  tx: 'QQ音乐',
+  kg: '酷狗',
+  kw: '酷我',
+  mg: '咪咕',
+  qs: '汽水',
+};
 
 const state = {
   primaryDownUntil: 0,
@@ -627,31 +637,188 @@ async function getTrackCover(source, rid) {
   return resolveAssetUrl(r.base, items[0].coverUrl || '');
 }
 
-/** 榜单列表 */
-async function getLeaderboards(source) {
-  const r = await requestJSON(
-    '/api/v1/discover/leaderboards?source=' + encodeURIComponent(source || 'all'),
-    { timeout: SEARCH_TIMEOUT }
-  );
-  if (!r.ok) return [];
-  return Array.isArray(r.data) ? r.data : [];
+/** 规范化单条榜单元数据 */
+function mapBoard(b, fallbackSrc, nodeBase) {
+  if (!b || typeof b !== 'object') return null;
+  const src = String(b.source || fallbackSrc || '').trim().toLowerCase();
+  const bangId = String(b.bangId || b.bangid || b.id || '').trim();
+  const name = String(b.name || b.title || '').trim();
+  if (!src || !bangId || !name) return null;
+  return {
+    source: src,
+    id: String(b.id || bangId),
+    bangId,
+    name,
+    update: String(b.update || b.updateFrequency || '').trim(),
+    coverUrl: resolveAssetUrl(nodeBase, b.coverUrl || b.cover || ''),
+  };
 }
 
-/** 榜单曲目 */
-async function getLeaderboardTracks(source, bangId, page) {
+/** 榜单列表（source=all 时并行拉取 6 平台全量官方榜单，规避单接口 20 条截断） */
+async function getLeaderboards(source) {
+  const norm = String(source || 'all').trim().toLowerCase();
+  if (!norm || norm === 'all') {
+    const settled = await Promise.all(
+      PLATFORMS.map(src =>
+        requestJSON('/api/v1/discover/leaderboards?source=' + encodeURIComponent(src), { timeout: SEARCH_TIMEOUT })
+          .then(r => ({ src, r }))
+          .catch(() => ({ src, r: null }))
+      )
+    );
+    const out = [];
+    const seen = new Set();
+    for (const item of settled) {
+      const r = item.r;
+      if (!r || !r.ok || !Array.isArray(r.data)) continue;
+      for (const raw of r.data) {
+        const b = mapBoard(raw, item.src, r.base);
+        if (!b) continue;
+        const k = b.source + ':' + b.bangId;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push(b);
+      }
+    }
+    if (out.length) return out;
+    // 兜底：若 6 平台分查均无结果，退回单次 source=all
+    const fb = await requestJSON('/api/v1/discover/leaderboards?source=all', { timeout: SEARCH_TIMEOUT });
+    if (!fb.ok || !Array.isArray(fb.data)) return [];
+    return fb.data.map(raw => mapBoard(raw, '', fb.base)).filter(Boolean);
+  }
+
   const r = await requestJSON(
-    '/api/v1/discover/leaderboards/' + encodeURIComponent(source) + '/' + encodeURIComponent(bangId)
-      + '?page=' + (Math.max(parseInt(page, 10) || 1, 1)),
+    '/api/v1/discover/leaderboards?source=' + encodeURIComponent(norm),
     { timeout: SEARCH_TIMEOUT }
   );
-  if (!r.ok) return [];
-  const items = (r.data && Array.isArray(r.data.items)) ? r.data.items : [];
+  if (!r.ok || !Array.isArray(r.data)) return [];
+  return r.data.map(raw => mapBoard(raw, norm, r.base)).filter(Boolean);
+}
+
+/** 榜单曲目（支持 limit 跨页聚合，最多连续拉 4 页、去重至多 100 首） */
+async function getLeaderboardTracks(source, bangId, page, limit) {
+  const src = String(source || '').trim().toLowerCase();
+  const bid = String(bangId || '').trim();
+  if (!src || !bid) return [];
+  const startPage = Math.max(parseInt(page, 10) || 1, 1);
+  const want = limit != null ? Math.min(Math.max(parseInt(limit, 10) || 30, 1), 100) : 0;
+  const maxPages = want > 30 ? Math.min(Math.ceil(want / 25), 4) : 1;
+
   const out = [];
-  for (const it of items) {
-    const m = mapTrack(it, r.base);
-    if (m) out.push(m);
+  const seen = new Set();
+  for (let p = startPage; p < startPage + maxPages; p++) {
+    const r = await requestJSON(
+      '/api/v1/discover/leaderboards/' + encodeURIComponent(src) + '/' + encodeURIComponent(bid)
+        + '?page=' + p,
+      { timeout: SEARCH_TIMEOUT }
+    );
+    if (!r.ok) break;
+    const items = (r.data && Array.isArray(r.data.items)) ? r.data.items : [];
+    let added = 0;
+    for (const it of items) {
+      const m = mapTrack(it, r.base);
+      if (!m) continue;
+      const k = m.source + ':' + m.rid;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(m);
+      added++;
+      if (want > 0 && out.length >= want) return out;
+    }
+    if (!added || !(r.data && r.data.hasMore)) break;
   }
   return out;
+}
+
+/** 平台精选歌单广场（6 平台） */
+async function getSongLists(source, tagId, page) {
+  const src = String(source || 'all').trim().toLowerCase() || 'all';
+  const pg = Math.max(parseInt(page, 10) || 1, 1);
+  let qs = '/api/v1/discover/songlists?source=' + encodeURIComponent(src) + '&page=' + pg;
+  if (tagId) qs += '&tagId=' + encodeURIComponent(String(tagId));
+  const r = await requestJSON(qs, { timeout: SEARCH_TIMEOUT });
+  if (!r.ok || !Array.isArray(r.data)) return [];
+  return r.data
+    .map(it => {
+      if (!it || !it.id || !it.name) return null;
+      return {
+        source: String(it.source || (src === 'all' ? 'wy' : src)).toLowerCase(),
+        id: String(it.id),
+        name: String(it.name).trim(),
+        author: String(it.author || '').trim(),
+        playCount: String(it.playCount || '').trim(),
+        coverUrl: resolveAssetUrl(r.base, it.coverUrl || ''),
+      };
+    })
+    .filter(Boolean);
+}
+
+/** 平台歌单曲目详情 */
+async function getSongListDetail(source, listId, page) {
+  const src = String(source || '').trim().toLowerCase();
+  const lid = String(listId || '').trim();
+  if (!src || !lid) return { ok: false, list: [], name: '' };
+  const pg = Math.max(parseInt(page, 10) || 1, 1);
+  const r = await requestJSON(
+    '/api/v1/discover/songlists/' + encodeURIComponent(src) + '/' + encodeURIComponent(lid) + '?page=' + pg,
+    { timeout: REQ_TIMEOUT }
+  );
+  if (!r.ok) return { ok: false, err: r.err, list: [], name: '' };
+  const d = r.data || {};
+  const rawTracks = Array.isArray(d.tracks) ? d.tracks : (Array.isArray(d.items) ? d.items : []);
+  const list = [];
+  for (const it of rawTracks) {
+    const m = mapTrack(it, r.base);
+    if (m) list.push(m);
+  }
+  return {
+    ok: true,
+    name: String(d.name || '').trim(),
+    total: Number(d.total || list.length) || list.length,
+    list,
+  };
+}
+
+/** 会员云端自建/收藏歌单列表 */
+async function getUserPlaylists() {
+  const r = await requestJSON('/api/v1/library/playlists', { timeout: HEALTH_TIMEOUT });
+  if (!r.ok || !Array.isArray(r.data)) return [];
+  return r.data
+    .map(p => {
+      if (!p || p.id == null) return null;
+      return {
+        id: String(p.id),
+        name: String(p.name || '未命名歌单').trim(),
+        kind: String(p.kind || 'custom'),
+        trackCount: Number(p.trackCount || p.count || 0) || 0,
+        coverUrl: resolveAssetUrl(r.base, p.coverUrl || ''),
+      };
+    })
+    .filter(Boolean);
+}
+
+/** 会员云端歌单曲目 */
+async function getUserPlaylistTracks(playlistId) {
+  const pid = String(playlistId || '').trim();
+  if (!pid) return { ok: false, list: [], name: '' };
+  const r = await requestJSON('/api/v1/library/playlists/' + encodeURIComponent(pid) + '/tracks', {
+    timeout: SEARCH_TIMEOUT,
+  });
+  if (!r.ok) return { ok: false, err: r.err, list: [], name: '' };
+  const d = r.data || {};
+  const pl = d.playlist || {};
+  const rawTracks = Array.isArray(d.tracks) ? d.tracks : [];
+  const list = [];
+  for (const it of rawTracks) {
+    const m = mapTrack(it, r.base);
+    if (m) list.push(m);
+  }
+  return {
+    ok: true,
+    name: String(pl.name || '').trim(),
+    kind: String(pl.kind || 'custom'),
+    total: list.length,
+    list,
+  };
 }
 
 /** 热搜词 */
@@ -685,6 +852,8 @@ function parseLrc(raw) {
 
 module.exports = {
   CFG_FILE,
+  PLATFORMS,
+  PLATFORM_NAMES,
   getConfig,
   saveConfig,
   publicConfig,
@@ -698,6 +867,10 @@ module.exports = {
   getTrackCover,
   getLeaderboards,
   getLeaderboardTracks,
+  getSongLists,
+  getSongListDetail,
+  getUserPlaylists,
+  getUserPlaylistTracks,
   getHotSearch,
   resolveAssetUrl,
   formatDuration,

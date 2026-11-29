@@ -35,6 +35,7 @@ try {
 }
 
 const xqrelay = require('./xqrelay');
+const charts = require('./charts');
 const pool = require('./pool');
 const radioproxy = require('./radioproxy');
 const local = require('./local');
@@ -45,7 +46,7 @@ const pIdx = argv.indexOf('--port');
 const PORT = pIdx > -1 ? parseInt(argv[pIdx + 1], 10) : parseInt(process.env.PORT || '8100', 10);
 const HOST = process.env.HOST || '0.0.0.0';
 
-const MS_VER = '2.0.0';
+const MS_VER = '3.0.0';
 const WEB = path.join(__dirname, 'web');
 const FILES_DIR = process.env.FILES_DIR || path.join(__dirname, 'files');
 
@@ -242,6 +243,7 @@ function clearUrlCache() {
     if (k.startsWith('u:') || k.startsWith('xq:')) cache.delete(k);
   }
   xqrelay.resetFailover();
+  charts.clearCache();
 }
 
 const xqLast = { ok: 0, bad: 0, badErr: '', node: '', provider: '' };
@@ -1061,6 +1063,7 @@ const ADMIN_ONLY_EXACT = new Set([
   '/api/lib',
   '/api/pool',
   '/api/pool/add',
+  '/api/pool/load-playlist',
   '/api/probe',
   '/reindex',
   '/api/abl/rescan',
@@ -1324,6 +1327,28 @@ const server = http.createServer(async (req, res) => {
       const items = Array.isArray(body.items) ? body.items : [body];
       return send(res, pool.add(items));
     }
+    if (p === '/api/pool/load-playlist' && req.method === 'POST') {
+      const body = await readBody(req).then(JSON.parse).catch(() => ({}));
+      const r = await charts.resolvePlaylist({
+        q: body.q || body.name || '',
+        source: body.source || '',
+        id: body.id || body.bangId || '',
+        kind: body.kind || '',
+        name: body.name || '',
+        n: Math.min(Math.max(parseInt(body.n, 10) || 100, 1), 100),
+        fresh: !!body.fresh,
+      });
+      if (!r || !r.ok || !r.list || !r.list.length) {
+        return send(res, { ok: false, error: (r && r.err) || '歌单/榜单加载失败' }, 404);
+      }
+      const rep = pool.replace(r.list, r.name);
+      return send(res, Object.assign({
+        name: r.name,
+        source: r.source,
+        id: r.id,
+        kind: r.kind,
+      }, rep));
+    }
     if (p === '/api/probe') {
       const target = u.searchParams.get('u') || '';
       if (!target) return send(res, { error: '缺少 u 参数' }, 400);
@@ -1364,10 +1389,51 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/search') {
       const q = u.searchParams.get('q') || u.searchParams.get('k') || '';
       if (!q) return send(res, { total: 0, list: [], errors: [] });
-      const n = Math.min(parseInt(u.searchParams.get('n') || '30', 10) || 30, 50);
+      const rawN = parseInt(u.searchParams.get('n') || '30', 10) || 30;
+      const n = Math.min(Math.max(rawN, 1), 50);
       const page = parseInt(u.searchParams.get('page') || '1', 10) || 1;
       const srcParam = (u.searchParams.get('source') || 'all').trim();
       const wantKind = (u.searchParams.get('kind') || '').trim();
+      const noChart = u.searchParams.get('nochart') === '1';
+      const self = selfBase(req);
+
+      // 智能榜单/歌单意图识别：如「酷狗热歌榜」「网易云飙升榜」「汽水热歌榜」直接返回实时榜单曲目
+      if (!noChart && !wantKind && page === 1) {
+        const matched = await charts.matchQuery(q, srcParam, true).catch(() => null);
+        if (matched) {
+          const chartN = Math.min(Math.max(rawN, 50), 100);
+          const pr = await charts.resolvePlaylist({
+            kind: matched.kind,
+            source: matched.source,
+            id: matched.id,
+            name: matched.name,
+            n: chartN,
+          }).catch(() => null);
+          if (pr && pr.ok && pr.list && pr.list.length) {
+            const list = pr.list.map(x => {
+              const e = enrichSearchItem(x);
+              return Object.assign({}, e, {
+                img: externalCoverUrl(self, e.img),
+                url: lazyUrl(self, e),
+              });
+            });
+            return send(res, {
+              total: list.length,
+              list,
+              errors: [],
+              matchedPlaylist: {
+                kind: pr.kind,
+                source: pr.source,
+                platformName: pr.platformName,
+                id: pr.id,
+                name: pr.name,
+                update: pr.update || '',
+              },
+            });
+          }
+        }
+      }
+
       const key = 's:' + srcParam + ':' + q + ':' + n + ':' + page + ':' + wantKind;
       const out = await cached(key, async () => {
         const xq = await xqSearchAll(q, n, srcParam, page);
@@ -1380,7 +1446,6 @@ const server = http.createServer(async (req, res) => {
         return { list: [], errors: [] };
       }, 300000, hasList);
 
-      const self = selfBase(req);
       const raws = wantKind
         ? (out.list || []).filter(x =>
             (x.kind || detectKind(String(x.title || ''), String(x.album || ''), String(x.artist || ''))) === wantKind)
@@ -1396,11 +1461,93 @@ const server = http.createServer(async (req, res) => {
       return send(res, { total: list.length, list, errors: out.errors || [] });
     }
 
-    if (p === '/api/boards') return send(res, { list: S.boards() });
+    // 6 平台榜单目录 + 会员云端歌单（V3.0.0）
+    if (p === '/api/playlists') {
+      const src = (u.searchParams.get('source') || 'all').trim().toLowerCase();
+      const fresh = u.searchParams.get('fresh') === '1';
+      const self = selfBase(req);
+      const cat = await charts.getCatalog(src, fresh);
+      return send(res, {
+        ok: true,
+        platforms: cat.platforms,
+        featured: cat.featured,
+        boards: cat.boards.map(b => Object.assign({}, b, {
+          coverUrl: externalCoverUrl(self, b.coverUrl),
+        })),
+        userPlaylists: (cat.userPlaylists || []).map(pl => Object.assign({}, pl, {
+          coverUrl: externalCoverUrl(self, pl.coverUrl),
+        })),
+      });
+    }
+
+    // 6 平台精选歌单广场（V3.0.0）
+    if (p === '/api/songlists') {
+      const src = (u.searchParams.get('source') || 'all').trim().toLowerCase();
+      const tagId = (u.searchParams.get('tagId') || '').trim();
+      const page = parseInt(u.searchParams.get('page') || '1', 10) || 1;
+      const self = selfBase(req);
+      const list = xqrelay.base() ? await xqrelay.getSongLists(src, tagId, page).catch(() => []) : [];
+      return send(res, {
+        ok: true,
+        source: src,
+        page,
+        total: list.length,
+        list: list.map(it => Object.assign({}, it, { coverUrl: externalCoverUrl(self, it.coverUrl) })),
+      });
+    }
+
+    // 榜单 / 云端歌单 / 精选歌单曲目解析（供语音 play_playlist 与 :8080 网页预览共用）
+    if (p === '/api/playlist') {
+      const q = (u.searchParams.get('q') || u.searchParams.get('name') || '').trim();
+      const src = (u.searchParams.get('source') || '').trim().toLowerCase();
+      const id = (u.searchParams.get('id') || u.searchParams.get('bangId') || '').trim();
+      const kind = (u.searchParams.get('kind') || '').trim().toLowerCase();
+      const n = Math.min(Math.max(parseInt(u.searchParams.get('n') || '100', 10) || 100, 1), 100);
+      const fresh = u.searchParams.get('fresh') === '1';
+      const r = await charts.resolvePlaylist({ q, source: src, id, kind, name: q, n, fresh });
+      if (!r || !r.ok) {
+        return send(res, {
+          ok: false,
+          error: (r && r.err) || '未找到对应榜单或歌单',
+          total: 0,
+          list: [],
+        }, 404);
+      }
+      const self = selfBase(req);
+      const list = (r.list || []).map(x => {
+        const e = enrichSearchItem(x);
+        return Object.assign({}, e, {
+          img: externalCoverUrl(self, e.img),
+          url: lazyUrl(self, e),
+        });
+      });
+      return send(res, {
+        ok: true,
+        kind: r.kind,
+        source: r.source,
+        platformName: r.platformName,
+        id: r.id,
+        name: r.name,
+        update: r.update || '',
+        total: list.length,
+        list,
+      });
+    }
+
+    if (p === '/api/boards') {
+      const cat = await charts.getCatalog(u.searchParams.get('source') || 'all', false);
+      return send(res, { list: cat.boards.length ? cat.boards : S.boards() });
+    }
     if (p === '/api/board') {
       const id = u.searchParams.get('id') || '93';
-      const list = await cached('b:' + id, () => S.board(Number(id), 1, 100), 600000, v => !v || !v.length);
-      return send(res, { total: list.length, list });
+      const src = (u.searchParams.get('source') || 'kw').trim().toLowerCase();
+      const r = await charts.resolvePlaylist({ kind: 'board', source: src, id, n: 100 });
+      const self = selfBase(req);
+      const list = (r && r.ok ? r.list : []).map(x => {
+        const e = enrichSearchItem(x);
+        return Object.assign({}, e, { img: externalCoverUrl(self, e.img), url: lazyUrl(self, e) });
+      });
+      return send(res, { total: list.length, name: (r && r.name) || '', list });
     }
     if (p === '/api/hot') {
       const list = await cached('hot', async () => {

@@ -13,7 +13,7 @@
 #      docker compose -f docker-compose.yml -f docker-compose.localbuild.yml up -d --build
 services:
   r1-media:
-    image: ghcr.io/suxinwl/fx-r1-media-server:2.0.0
+    image: ghcr.io/suxinwl/fx-r1-media-server:3.0.0
     container_name: R1XiaoZhi_MediaServer
     network_mode: host
     restart: unless-stopped

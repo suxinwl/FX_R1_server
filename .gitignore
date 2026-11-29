@@ -7,11 +7,16 @@
 **/files/admin_pass
 **/files/my_*
 deploy/cloud/files/
-**/data/**
-**/cache/**
-**/logs/**
-**/music/**
-**/audiobook/**
+/services/**/data/**
+/services/**/cache/**
+/services/**/logs/**
+/services/**/music/**
+/services/**/audiobook/**
+/deploy/**/data/**
+/deploy/**/cache/**
+/deploy/**/logs/**
+/deploy/**/music/**
+/deploy/**/audiobook/**
 **/node_modules/**
 **/__pycache__/**
 *.log
@@ -19,3 +24,10 @@ deploy/cloud/files/
 *.zip
 # Local release staging
 _FX_R1_server_publish/
+# R1 APK build transient outputs
+clients/Phicomm_R1_XiaoZhi_Client/source/04-build-scripts/*/_stale/
+clients/Phicomm_R1_XiaoZhi_Client/source/04-build-scripts/*/release/
+clients/Phicomm_R1_XiaoZhi_Client/source/04-build-scripts/*/_VERSION_dev.bak
+clients/Phicomm_R1_XiaoZhi_Client/source/04-build-scripts/*/_VER_dev.bak
+clients/Phicomm_R1_XiaoZhi_Client/source/04-build-scripts/*/ui/_preview.html
+clients/Phicomm_R1_XiaoZhi_Client/source/04-build-scripts/*/ui/_js_check.tmp.js

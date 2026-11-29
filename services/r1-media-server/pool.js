@@ -21,15 +21,17 @@ const FILE = process.env.POOL_FILE || path.join(FILES_DIR, 'pool.json');
 /** 池容量（洗牌后保留这么多，取用时再截 n 首） */
 const CAP = 400;
 
-/** 精选高可播率榜单（覆盖 QQ/网易 VIP 号池 + 酷我热歌） */
+/** 精选高可播率榜单（覆盖 6 大平台：QQ / 网易云 / 酷狗 / 酷我 / 咪咕 / 汽水） */
 const XQ_BOARDS = [
   { source: 'tx', bangId: '26', name: 'QQ热歌榜' },
   { source: 'tx', bangId: '62', name: 'QQ飙升榜' },
-  { source: 'tx', bangId: '4', name: 'QQ流行指数榜' },
   { source: 'wy', bangId: '3778678', name: '网易云热歌榜' },
   { source: 'wy', bangId: '19723756', name: '网易云飙升榜' },
+  { source: 'kg', bangId: '8888', name: '酷狗TOP500' },
+  { source: 'kg', bangId: '52144', name: '酷狗抖音热歌榜' },
   { source: 'kw', bangId: '16', name: '酷我热歌榜' },
-  { source: 'kw', bangId: '158', name: '酷我抖音热歌榜' },
+  { source: 'mg', bangId: '27186466', name: '咪咕尖叫热歌榜' },
+  { source: 'qs', bangId: 'qs_hot', name: '汽水热歌榜' },
 ];
 
 /** 去重用：把「歌名+歌手」压成一个可比较的串（忽略空格/括号/标点/大小写） */
@@ -232,6 +234,16 @@ function add(items) {
   return { added, total: POOL.length };
 }
 
+/** 用指定榜单/歌单曲目整表替换在线默认曲库池并落盘 */
+function replace(items, tag) {
+  const next = dedupeAndMap([{ tag: tag || '歌单', list: items || [] }]).slice(0, CAP);
+  if (!next.length) return { ok: false, total: size(), err: '曲目列表为空' };
+  POOL = next;
+  lastBuild = Date.now();
+  saveDisk();
+  return { ok: true, total: POOL.length };
+}
+
 function at(i) {
   if (!POOL) loadDisk();
   return (POOL && POOL[i]) || null;
@@ -250,4 +262,4 @@ function byRid(source, rid) {
   return null;
 }
 
-module.exports = { get, add, at, byRid, size, CAP, FILE, mapLimit };
+module.exports = { get, add, replace, at, byRid, size, CAP, FILE, mapLimit };

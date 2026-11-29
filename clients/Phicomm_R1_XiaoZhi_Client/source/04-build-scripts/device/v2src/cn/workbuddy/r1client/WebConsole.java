@@ -472,7 +472,10 @@ public final class WebConsole {
                     }
                     JSONObject on = null;
                     try {
-                        on = PlayerBridge.onlineSearchJson(k, n);
+                        String srcF = q.get("source");
+                        on = (srcF != null && srcF.trim().length() > 0)
+                                ? PlayerBridge.onlineSearchJson(k, n, srcF.trim())
+                                : PlayerBridge.onlineSearchJson(k, n);
                     } catch (Throwable ignored) {
                     }
                     // 搜不到也给一个空壳：页面靠 online 这个键区分「没搜」和「搜了没有」
@@ -1201,6 +1204,54 @@ public final class WebConsole {
                     }
                 }
                 return PlayerBridge.dispatch("play_artist", a);
+            }
+            // V3.0.0：播放 6 平台榜单或云端歌单（语音 MCP play_playlist 与 :8080 网页共用）
+            if ("play_playlist".equals(op)) {
+                JSONObject a = new JSONObject();
+                String nm = q.get("name");
+                if (nm == null) {
+                    nm = q.get("q");
+                }
+                if (nm != null && nm.trim().length() > 0) {
+                    a.put("name", nm.trim());
+                }
+                String sr = q.get("source");
+                if (sr != null && sr.trim().length() > 0) {
+                    a.put("source", sr.trim());
+                }
+                String pid = q.get("id");
+                if (pid != null && pid.trim().length() > 0) {
+                    a.put("id", pid.trim());
+                }
+                String pk = q.get("kind");
+                if (pk != null && pk.trim().length() > 0) {
+                    a.put("kind", pk.trim());
+                }
+                String sh = q.get("shuffle");
+                if (sh != null && ("1".equals(sh) || "true".equalsIgnoreCase(sh))) {
+                    a.put("shuffle", true);
+                }
+                String cs = q.get("count");
+                if (cs != null) {
+                    try {
+                        int ci = Integer.parseInt(String.valueOf(cs).trim());
+                        if (ci > 0) {
+                            a.put("count", ci);
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+                String st = q.get("start");
+                if (st != null) {
+                    try {
+                        int si = Integer.parseInt(String.valueOf(st).trim());
+                        if (si > 0) {
+                            a.put("start", si);
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+                return PlayerBridge.dispatch("play_playlist", a);
             }
             // v1.3.175：?op=play_song&title=XX —— 与语音 play_song 同一条链路
             // （池内匹配 → 电台 → v1.3.174 在线兜底）。web 曲库页/排障都能用。

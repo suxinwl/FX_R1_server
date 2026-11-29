@@ -83,21 +83,62 @@ function startMockXiaoQi(label) {
       return json({ code: 0, data: ['晴天', '七里香'] });
     }
 
+    if (sub === '/api/v1/discover/leaderboards') {
+      const src = u.searchParams.get('source') || 'tx';
+      const bySrc = {
+        wy: [{ id: '19723756', name: '云音乐飙升榜', source: 'wy' }, { id: '3778678', name: '云音乐热歌榜', source: 'wy' }],
+        tx: [{ id: '26', name: '热歌榜', source: 'tx' }, { id: '62', name: '飙升榜', source: 'tx' }],
+        kg: [{ id: '8888', name: '酷狗TOP500', source: 'kg' }, { id: '52144', name: '抖音热歌榜', source: 'kg' }],
+        kw: [{ id: '16', name: '酷我热歌榜', source: 'kw' }, { id: '158', name: '抖音热歌榜', source: 'kw' }],
+        mg: [{ id: '27553319', name: '尖叫热歌榜', source: 'mg' }],
+        qs: [{ id: 'qs_hot', name: '汽水热歌榜', source: 'qs' }],
+      };
+      return json({ code: 0, data: bySrc[src] || [] });
+    }
+
     if (sub.startsWith('/api/v1/discover/leaderboards/')) {
       const seg = sub.split('/');
       const src = seg[5] || 'tx';
+      const bangId = seg[6] || '26';
+      const page = parseInt(u.searchParams.get('page') || '1', 10);
+      if (page > 1) {
+        return json({ code: 0, data: { source: src, bangId, page, pageSize: 20, total: 12, items: [] } });
+      }
       const items = Array.from({ length: 12 }, (_, i) => ({
         source: src,
-        id: `${src}_lb_${i + 1}`,
-        mid: `mid_${src}_lb_${i + 1}`,
-        name: `热门歌曲${src}_${i + 1}`,
+        id: `${src}_${bangId}_${i + 1}`,
+        mid: `mid_${src}_${bangId}_${i + 1}`,
+        name: `榜单歌曲_${src}_${bangId}_${i + 1}`,
         artists: ['测试歌手'],
         artistText: '测试歌手',
         album: '热门专辑',
         durationSeconds: 240,
         coverUrl: `${prefix}/media/cover?id=${src}_${i + 1}`,
       }));
-      return json({ code: 0, data: { source: src, page: 1, pageSize: 20, total: items.length, items } });
+      return json({ code: 0, data: { source: src, bangId, page: 1, pageSize: 20, total: items.length, items } });
+    }
+
+    if (sub === '/api/v1/library/playlists') {
+      return json({
+        code: 0,
+        data: [
+          { id: 'up1', name: '深夜开车必听', trackCount: 5 },
+        ],
+      });
+    }
+
+    if (sub === '/api/v1/library/playlists/up1/tracks') {
+      const tracks = Array.from({ length: 5 }, (_, i) => ({
+        source: 'wy',
+        id: `up1_tr_${i + 1}`,
+        mid: `up1_mid_${i + 1}`,
+        name: `开车金曲_${i + 1}`,
+        artists: ['夜行歌手'],
+        artistText: '夜行歌手',
+        album: '深夜专车',
+        durationSeconds: 215,
+      }));
+      return json({ code: 0, data: { playlist: { id: 'up1', name: '深夜开车必听' }, tracks } });
     }
 
     if (sub === '/api/v1/search') {
@@ -281,7 +322,7 @@ function startMediaServer(env) {
   });
 }
 
-test('FX_R1_server v2.0.0 小柒音乐云端全链路集成测试', async t => {
+test('FX_R1_server v3.0.0 小柒音乐云端全链路集成测试', async t => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'r1-media-xq-test-'));
   const primary = await startMockXiaoQi('primary');
   const standby = await startMockXiaoQi('standby');
@@ -323,7 +364,7 @@ test('FX_R1_server v2.0.0 小柒音乐云端全链路集成测试', async t => {
     assert.equal(hz.status, 200);
     const hzj = await hz.json();
     assert.equal(hzj.ok, true);
-    assert.equal(hzj.ver, '2.0.0');
+    assert.equal(hzj.ver, '3.0.0');
 
     const noKey = await fetch(ms.base + '/index.json');
     assert.equal(noKey.status, 404);
@@ -526,5 +567,66 @@ test('FX_R1_server v2.0.0 小柒音乐云端全链路集成测试', async t => {
 
     const afterAbort = await fetch(ms.base + '/healthz');
     assert.equal(afterAbort.status, 200);
+
+    // 9. V3.0.0 6平台榜单目录、口语别名匹配（酷狗/网易云/汽水/云端歌单）、/api/search 榜单识别与替换在线池
+    const plCat = await fetch(`${ms.base}/r1/${reset.key}/api/playlists`).then(x => x.json());
+    assert.equal(plCat.ok, true);
+    assert.equal(plCat.platforms.length, 6, '必须包含全部 6 个音乐平台');
+    assert.ok(Array.isArray(plCat.boards) && plCat.boards.length >= 6, '应返回 6 平台榜单目录');
+    for (const p of ['wy', 'tx', 'kg', 'kw', 'mg', 'qs']) {
+      assert.ok(plCat.boards.some(b => b.source === p), `平台 ${p} 应返回榜单`);
+    }
+    assert.ok(plCat.userPlaylists.some(u => u.name === '深夜开车必听'), '应包含小柒云端自建歌单');
+
+    // 口语匹配：酷狗热歌榜 -> kg:8888
+    const kgHot = await fetch(`${ms.base}/r1/${reset.key}/api/playlist?q=${encodeURIComponent('酷狗热歌榜')}&n=30`, {
+      headers: { 'X-Forwarded-Host': 'xq.fz86.cn', 'X-Forwarded-Proto': 'http' },
+    }).then(x => x.json());
+    assert.equal(kgHot.ok, true);
+    assert.equal(kgHot.source, 'kg');
+    assert.equal(kgHot.id, '8888');
+    assert.equal(kgHot.list.length, 12);
+    assert.ok(kgHot.list[0].url.startsWith(`http://xq.fz86.cn/r1/${reset.key}/r/kg/`));
+
+    // 口语匹配：网易云飙升榜 -> wy:19723756
+    const wyRise = await fetch(`${ms.base}/r1/${reset.key}/api/playlist?q=${encodeURIComponent('网易云飙升榜')}&n=30`).then(x => x.json());
+    assert.equal(wyRise.ok, true);
+    assert.equal(wyRise.source, 'wy');
+    assert.equal(wyRise.id, '19723756');
+    assert.equal(wyRise.list.length, 12);
+
+    // 口语匹配：汽水热歌榜 -> qs:qs_hot
+    const qsHot = await fetch(`${ms.base}/r1/${reset.key}/api/playlist?q=${encodeURIComponent('汽水热歌榜')}&n=30`).then(x => x.json());
+    assert.equal(qsHot.ok, true);
+    assert.equal(qsHot.source, 'qs');
+    assert.equal(qsHot.id, 'qs_hot');
+    assert.equal(qsHot.list.length, 12);
+
+    // 云端自建歌单口语匹配
+    const userPl = await fetch(`${ms.base}/r1/${reset.key}/api/playlist?q=${encodeURIComponent('深夜开车必听')}`).then(x => x.json());
+    assert.equal(userPl.ok, true);
+    assert.equal(userPl.kind, 'user');
+    assert.equal(userPl.list.length, 5);
+    assert.equal(userPl.list[0].title, '开车金曲_1');
+
+    // /api/search 智能榜单意图识别（兼容旧版 R1 固件直接搜榜名）
+    const smartSearch = await fetch(`${ms.base}/r1/${reset.key}/api/search?q=${encodeURIComponent('网易云飙升榜')}&n=30`).then(x => x.json());
+    assert.ok(smartSearch.matchedPlaylist, '/api/search 搜榜单名应返回 matchedPlaylist');
+    assert.equal(smartSearch.matchedPlaylist.source, 'wy');
+    assert.equal(smartSearch.matchedPlaylist.id, '19723756');
+    assert.equal(smartSearch.list.length, 12);
+
+    // 后台一键「设为默认在线池」
+    const loadPool = await fetch(`${ms.base}/r1-admin/api/pool/load-playlist`, {
+      method: 'POST',
+      headers: authHdr,
+      body: JSON.stringify({ q: '汽水热歌榜', count: 12 }),
+    }).then(x => x.json());
+    assert.equal(loadPool.ok, true);
+    assert.equal(loadPool.source, 'qs');
+    assert.equal(loadPool.total, 12);
+    const idxAfter = await fetch(`${ms.base}/r1/${reset.key}/index.json`).then(x => x.json());
+    assert.equal(idxAfter.onlineCount, 12);
+    assert.ok(idxAfter.tracks[0].title.includes('qs_qs_hot'), '在线池首曲应已切换为汽水热歌榜');
   });
 });

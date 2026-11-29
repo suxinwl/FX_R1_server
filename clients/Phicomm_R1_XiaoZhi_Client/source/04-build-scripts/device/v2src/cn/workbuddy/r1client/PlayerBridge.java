@@ -2624,6 +2624,11 @@ public final class PlayerBridge {
      * @return {@code {total, list:[{title,artist,source,rid}]}}；任何一步失败返回 {@code null}
      */
     public static JSONObject onlineSearchJson(String q, int lim) {
+        return onlineSearchJson(q, lim, "all");
+    }
+
+    /** V3.0.0：支持指定 6 平台（all / wy / tx / kg / kw / mg / qs）的在线搜索。 */
+    public static JSONObject onlineSearchJson(String q, int lim, String srcFilter) {
         try {
             if (q == null || q.trim().length() == 0) {
                 return null;
@@ -2632,10 +2637,11 @@ public final class PlayerBridge {
             if (b == null) {
                 return null;
             }
+            String sf = (srcFilter == null || srcFilter.trim().length() == 0) ? "all" : srcFilter.trim();
             // v1.3.176：8s 对「歌手名」这类多源聚合不够（kw/wy/kg 都要跑一遍），
             //   结果就变成点了在线搜歌却返回空 ⇒ 提到 15s。网页侧反代给了 25s。
             String js = httpGet(b + "/api/search?q=" + URLEncoder.encode(q.trim(), "UTF-8")
-                    + "&n=" + (lim > 0 ? lim : 10) + "&source=all", 15000);
+                    + "&n=" + (lim > 0 ? lim : 10) + "&source=" + URLEncoder.encode(sf, "UTF-8"), 15000);
             if (js == null || js.length() == 0) {
                 return null;
             }
@@ -2677,6 +2683,10 @@ public final class PlayerBridge {
             }
             o.put("total", src.optInt("total", out.length()));
             o.put("list", out);
+            JSONObject mp = src.optJSONObject("matchedPlaylist");
+            if (mp != null) {
+                o.put("matchedPlaylist", mp);
+            }
             return o;
         } catch (Throwable t) {
             SessionLog.i("online search 「" + q + "」 failed: " + t);
@@ -7049,6 +7059,183 @@ public final class PlayerBridge {
         return "ERR 播放通道不可用（消息总线发送失败）";
     }
 
+    /**
+     * V3.0.0：播放 6 平台榜单或云端歌单（{@code GET /api/playlist}）。
+     *
+     * <p>支持语音传 {@code name}（如「酷狗热歌榜」「网易云飙升榜」「汽水热歌榜」「我的歌单」）
+     * 以及网页传精确 {@code source + id + kind + start}。全批采用 {@code /r/<src>/<rid>}
+     * 惰性地址入列，默认按榜单原序播放，秒级起播。</p>
+     */
+    private static String playPlaylist(JSONObject args) {
+        try {
+            String b = nasBase();
+            if (b == null) {
+                return "ERR 音乐源没配（拿不到云端媒体服务地址）";
+            }
+            String name = args == null ? "" : args.optString("name", "").trim();
+            if (name.length() == 0 && args != null) {
+                name = args.optString("q", "").trim();
+            }
+            String src = args == null ? "" : args.optString("source", "").trim();
+            String id = args == null ? "" : args.optString("id", "").trim();
+            String kind = args == null ? "" : args.optString("kind", "").trim();
+            if (name.length() == 0 && id.length() == 0) {
+                return "ERR 请说明要播放的榜单或歌单名，例如「酷狗热歌榜」「网易云飙升榜」「汽水热歌榜」";
+            }
+            boolean shuffle = false;
+            if (args != null) {
+                String shs = args.optString("shuffle", "").trim().toLowerCase();
+                shuffle = args.optBoolean("shuffle", false)
+                        || "1".equals(shs) || "true".equals(shs) || "yes".equals(shs);
+            }
+            int cnt = args == null ? 0 : args.optInt("count", 0);
+            int start = args == null ? 1 : args.optInt("start", 1);
+            if (start < 1) {
+                start = 1;
+            }
+            int ask = (cnt > 0 && cnt <= 100) ? cnt : 100;
+            StringBuilder url = new StringBuilder();
+            url.append(b).append("/api/playlist?n=").append(ask);
+            if (name.length() > 0) {
+                url.append("&q=").append(enc(name));
+            }
+            if (src.length() > 0) {
+                url.append("&source=").append(enc(src));
+            }
+            if (id.length() > 0) {
+                url.append("&id=").append(enc(id));
+            }
+            if (kind.length() > 0) {
+                url.append("&kind=").append(enc(kind));
+            }
+
+            String js = null;
+            try {
+                js = httpGet(url.toString(), 15000);
+            } catch (Throwable ignored) {
+            }
+            JSONObject resp = null;
+            JSONArray arr = null;
+            if (js != null && js.length() > 0) {
+                try {
+                    resp = new JSONObject(js);
+                    if (resp.optBoolean("ok", false)) {
+                        arr = resp.optJSONArray("list");
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            // 兼容老版服务端：无 /api/playlist 时降级 /api/search
+            if ((arr == null || arr.length() == 0) && name.length() > 0) {
+                String js2 = null;
+                try {
+                    js2 = httpGet(b + "/api/search?q=" + enc(name) + "&n=" + ask + "&source=all", 15000);
+                } catch (Throwable ignored) {
+                }
+                if (js2 != null && js2.length() > 0) {
+                    try {
+                        resp = new JSONObject(js2);
+                        arr = resp.optJSONArray("list");
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            if (arr == null || arr.length() == 0) {
+                String err = (resp != null) ? resp.optString("error", "") : "";
+                return "ERR 没找到榜单或歌单「" + (name.length() > 0 ? name : id) + "」"
+                        + (err.length() > 0 ? ("：" + err) : "");
+            }
+
+            String matchedName = (resp != null) ? resp.optString("name", "").trim() : "";
+            if (matchedName.length() == 0 && resp != null) {
+                JSONObject mp = resp.optJSONObject("matchedPlaylist");
+                if (mp != null) {
+                    matchedName = mp.optString("name", "").trim();
+                }
+            }
+            if (matchedName.length() == 0) {
+                matchedName = name.length() > 0 ? name : id;
+            }
+
+            List<JSONObject> cand = new ArrayList<JSONObject>();
+            int lim = (cnt > 0 && cnt < arr.length()) ? cnt : arr.length();
+            int cap = maxPlaylist();
+            if (cap > 0 && lim > cap) {
+                lim = cap;
+            }
+            for (int i = 0; i < arr.length() && cand.size() < lim; i++) {
+                JSONObject it = arr.optJSONObject(i);
+                if (it == null) {
+                    continue;
+                }
+                if (it.optString("source", "").length() == 0 || it.optString("rid", "").length() == 0) {
+                    continue;
+                }
+                cand.add(it);
+            }
+            if (cand.isEmpty()) {
+                return "ERR 榜单「" + matchedName + "」里没有可播曲目";
+            }
+
+            List<String[]> on = lazyTracks(b, cand);
+            if (on == null || on.isEmpty()) {
+                return "ERR 榜单「" + matchedName + "」曲目解析失败";
+            }
+
+            List<String[]> keep = localTracksSnapshot();
+            List<Integer> pick = new ArrayList<Integer>();
+            synchronized (tracks) {
+                tracks.clear();
+                tracks.addAll(keep);
+                int baseIdx = tracks.size();
+                tracks.addAll(on);
+                onlineAppends = 0;
+                for (int i = 0; i < on.size(); i++) {
+                    pick.add(Integer.valueOf(baseIdx + i));
+                }
+            }
+            if (shuffle) {
+                Collections.shuffle(pick);
+            } else if (start > 1 && start <= pick.size()) {
+                int s0 = start - 1;
+                List<Integer> rot = new ArrayList<Integer>(pick.size());
+                for (int i = s0; i < pick.size(); i++) {
+                    rot.add(pick.get(i));
+                }
+                for (int i = 0; i < s0; i++) {
+                    rot.add(pick.get(i));
+                }
+                pick = rot;
+            }
+
+            int n = pushSongs("play_playlist", pick);
+            if (n > 0) {
+                pushed = true;
+                kickPlay("play_playlist", startDelay(n), 2);
+                String[] first = null;
+                synchronized (tracks) {
+                    int fi = pick.get(0).intValue();
+                    if (fi >= 0 && fi < tracks.size()) {
+                        first = tracks.get(fi);
+                    }
+                }
+                String firstTxt = "";
+                if (first != null && first[0] != null && first[0].length() > 0) {
+                    firstTxt = "，第 1 首：《" + first[0] + "》"
+                            + ((first[1] != null && first[1].length() > 0) ? (" - " + first[1]) : "");
+                }
+                SessionLog.i("play_playlist: 「" + matchedName + "」 n=" + n
+                        + " shuffle=" + shuffle + " start=" + start);
+                return "OK 开始" + (shuffle ? "随机" : "") + "播放「" + matchedName + "」（共 "
+                        + n + " 首" + firstTxt + "）";
+            }
+            return "ERR 播放通道不可用（消息总线发送失败）";
+        } catch (Throwable t) {
+            SessionLog.i("play_playlist threw: " + t);
+            return "ERR 播放榜单失败：" + t;
+        }
+    }
+
     public static String dispatch(String op, JSONObject args) {
         try {
             // v1.3.130：先把「用户到底说了什么」告诉 MusicResume，它据此决定要不要
@@ -7066,7 +7253,9 @@ public final class PlayerBridge {
                     || "random_online".equals(op) || "play_rand_at".equals(op)
                     || "play_url".equals(op) || "queue_all".equals(op)
                     // v1.3.200：播收藏列表同样是「用户要放歌」
-                    || "play_fav".equals(op)) {
+                    || "play_fav".equals(op)
+                    // V3.0.0：播放榜单/歌单同样是「用户要放歌」
+                    || "play_playlist".equals(op)) {
                 MusicResume.noteUserPlay();
                 // v1.3.136：落盘（曲名由 pushPlaylist 填，这里沿用旧值）
                 notePlaying(null);
@@ -7481,6 +7670,10 @@ public final class PlayerBridge {
                这里这一组是给**语音 MCP** 用的（self.r1player.*）。 */
             if ("play_fav".equals(op)) {
                 return playFav();
+            }
+            /* V3.0.0：播放 6 平台官方榜单或云端歌单（语音 MCP play_playlist 与 :8080 网页共用）。 */
+            if ("play_playlist".equals(op)) {
+                return playPlaylist(args);
             }
             /* v1.3.238：播收藏里的**某一首** —— 保留 source+rid 精确源，
                不再退回 play_song 按歌名重搜（那会把 Billie Eilish 版换成 Drake 版）。 */
