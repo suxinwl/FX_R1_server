@@ -4,12 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#0a0e16">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>小智曲库</title>
+<title>R1 小智云端媒体服务 · 小柒音乐</title>
 <style>
-/* 与 R1 控制台（janus_pandora2/ui/ui.html）同一套观感：深色玻璃卡 + .li 列表 + 底部播放条 */
 :root{
   --bg:#0a0e16; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.085);
   --line:rgba(255,255,255,.09); --tx:#e9eff8; --tx2:#8d9cb5; --tx3:#5b6a83;
@@ -21,23 +18,24 @@ html,body{margin:0;padding:0}
 body{
   background:var(--bg);color:var(--tx);min-height:100vh;
   font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-  padding-bottom:calc(96px + env(safe-area-inset-bottom));overflow-x:hidden;
+  padding-bottom:calc(104px + env(safe-area-inset-bottom));overflow-x:hidden;
 }
 body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(90px);z-index:0;pointer-events:none}
 body::before{width:340px;height:340px;top:-120px;left:-90px;background:rgba(34,211,238,.20)}
 body::after{width:300px;height:300px;bottom:-110px;right:-80px;background:rgba(129,140,248,.20)}
-.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 14px}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 14px}
 
 .top{position:sticky;top:0;z-index:20;margin:0 -14px 12px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;
-  background:rgba(10,14,22,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+  background:rgba(10,14,22,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
 .top .r1{display:flex;align-items:center;gap:9px}
-.top .nm{font-size:16px;font-weight:600;letter-spacing:.2px}
+.top .nm{font-size:16px;font-weight:600;letter-spacing:.2px;flex:1}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--tx3);flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 9px var(--ok)}
 .dot.warn{background:var(--warn);box-shadow:0 0 9px var(--warn)}
-.top .sub{margin-top:6px;font-size:12px;color:var(--tx2);display:flex;gap:8px;flex-wrap:wrap}
+.top .sub{margin-top:6px;font-size:12px;color:var(--tx2);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:99px;
   background:var(--card2);border:1px solid var(--line);color:var(--tx2)}
+.pill.btn-pill{cursor:pointer;color:var(--tx)}
 .tabs{display:flex;gap:6px;margin-top:10px}
 .tab{flex:1;text-align:center;padding:8px 0;border-radius:11px;font-size:13px;color:var(--tx2);
   background:var(--card2);border:1px solid var(--line);cursor:pointer}
@@ -46,25 +44,29 @@ body::after{width:300px;height:300px;bottom:-110px;right:-80px;background:rgba(1
 
 .card{background:var(--card);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
   border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:12px}
-.ttl{font-size:12px;color:var(--tx2);font-weight:600;letter-spacing:.6px;margin:12px 0 10px;
-  display:flex;align-items:center;justify-content:space-between}
+.ttl{font-size:12px;color:var(--tx2);font-weight:600;letter-spacing:.5px;margin:14px 0 9px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ttl:first-child{margin-top:0}
 .ttl .hint{font-weight:400;color:var(--tx3);font-size:11px;letter-spacing:0}
 .ttl a{color:var(--ac);text-decoration:none;font-weight:600}
 
-.srch{display:flex;gap:8px}
+.srch{display:flex;gap:8px;margin-bottom:8px}
+.srch:last-child{margin-bottom:0}
 input[type=text],input[type=password],select{
   flex:1;min-width:0;padding:10px 12px;border-radius:13px;border:1px solid var(--line);
-  background:rgba(0,0,0,.25);color:var(--tx);font-size:14px;outline:none}
+  background:rgba(0,0,0,.28);color:var(--tx);font-size:13px;outline:none}
 input:focus,select:focus{border-color:rgba(34,211,238,.5)}
+input[readonly]{color:var(--ac);font-family:ui-monospace,Consolas,monospace;font-size:12px}
 select option{background:#111a24;color:var(--tx)}
 .btn{padding:10px 14px;border-radius:13px;border:1px solid var(--line);background:var(--card2);
-  color:var(--tx);font-size:13px;cursor:pointer;flex:none}
+  color:var(--tx);font-size:13px;cursor:pointer;flex:none;white-space:nowrap}
 .btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.pri{background:var(--grad);border-color:transparent;color:#08111c;font-weight:600}
 .btn.on{background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(129,140,248,.18));
   border-color:rgba(34,211,238,.4);color:var(--tx);font-weight:600}
-.btn.sm{padding:9px 12px;font-size:12px}
-.btns{display:flex;gap:8px;margin-top:10px}
+.btn.danger{border-color:rgba(248,113,113,.35);color:var(--err)}
+.btn.sm{padding:8px 11px;font-size:12px}
 
 .li{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:12px;cursor:pointer;transition:background .15s}
 .li:active{background:rgba(255,255,255,.06)}
@@ -76,83 +78,92 @@ select option{background:#111a24;color:var(--tx)}
 .li .tx .b{font-size:11px;color:var(--tx3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li.cur .tx .a{color:var(--ac);font-weight:600}
 .li .plus{flex:none;font-size:16px;color:var(--tx3);padding:0 6px;line-height:1}
-.li .plus:active{color:var(--ac)}
 .scroll{max-height:52vh;overflow-y:auto;margin:0 -6px;padding:0 6px;-webkit-overflow-scrolling:touch}
 .scroll::-webkit-scrollbar{width:4px}
 .scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:9px}
-.note{font-size:11px;color:var(--tx3);line-height:1.6;margin-top:8px}
+.note{font-size:11px;color:var(--tx3);line-height:1.65;margin-top:6px}
+.note code{background:var(--card2);padding:1px 5px;border-radius:5px;color:var(--tx2);font-size:11px}
 .sw{flex:none;font-size:11px;padding:3px 12px;border:1px solid var(--line);border-radius:999px;color:var(--tx3);cursor:pointer;user-select:none}
 .sw.on{color:var(--ok);border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.08)}
 .sw.off{color:var(--tx3);opacity:.75}
 .li.tgl{cursor:pointer}
 
-/* 曲库三块（本地 / 在线 / 网络电台）：各自可折叠、各自计数、各自可增删 */
-/* ★ 这里**不能**写 overflow:hidden —— 祖先一旦是滚动/裁剪容器，下面 .bh 的
-   position:sticky 就失效了（块头会被一起滚走，长列表里就再也点不到折叠）。
-   圆角改由 .bh 自己承担上圆角。 */
-.blk{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;
-  background:rgba(255,255,255,.022)}
-/* 吸顶：本地块展开后有上千行，滚到中间也随时能折叠 / 看到自己在哪一块 */
-.bh{position:sticky;position:-webkit-sticky;top:0;z-index:3;
-  display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;user-select:none;
-  border-radius:13px 13px 0 0;border-bottom:1px solid var(--line);
-  background:#111826;background:rgba(17,24,38,.97);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.blk{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.022)}
+.bh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;user-select:none;
+  border-radius:13px 13px 0 0;border-bottom:1px solid var(--line);background:rgba(17,24,38,.97)}
 .blk.cls .bh{border-radius:13px;border-bottom:none}
-.bh:active{background:rgba(255,255,255,.07)}
 .bh .bt{font-size:13px;font-weight:600}
-.bh .bc{font-size:11px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.bh .bc{font-size:11px;color:var(--tx3)}
 .bh .bs{flex:1;text-align:right;font-size:10px;color:var(--tx3)}
-.bh .bd{flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
-  border-top:5px solid var(--tx3);transition:transform .18s}
+.bh .bd{flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid var(--tx3);transition:transform .18s}
 .blk.cls .bd{transform:rotate(-90deg)}
 .blk.cls .bl{display:none}
 .tagoff{font-size:10px;color:var(--warn);border:1px solid rgba(251,191,36,.35);border-radius:99px;padding:1px 7px}
 .bl{padding:0 6px 6px}
 .bl .li{padding:8px 8px}
 .bl .li .del{flex:none;font-size:13px;color:var(--tx3);padding:0 7px;line-height:1}
-.bl .li .del:active{color:var(--err)}
 .bmore{text-align:center;font-size:11px;color:var(--ac);padding:9px 0;cursor:pointer}
 .badd{display:flex;gap:6px;padding:8px 4px 2px;border-top:1px dashed var(--line);margin-top:4px}
 .badd input{padding:8px 10px;font-size:12px;border-radius:11px}
-.badd .btn{padding:9px 10px;font-size:12px}
+
 .foot{text-align:center;font-size:11px;color:var(--tx3);padding:6px 0 18px;line-height:1.8}
 .foot code{background:var(--card2);padding:1px 5px;border-radius:5px;color:var(--tx2);font-size:11px}
 
-/* 播放条 */
 .pb{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(10,14,22,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border-top:1px solid var(--line)}
-.pb .row{display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto}
+  background:rgba(10,14,22,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+.pb .row{display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto}
 .pb .tx{min-width:0;flex:1}
 .pb .tx .a{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pb .tx .b{font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pbb{flex:none;width:44px;height:44px;border-radius:50%;border:none;background:var(--grad);
-  color:#08111c;font-size:17px;cursor:pointer;display:grid;place-items:center}
-.pbb:active{transform:scale(.94)}
-.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;margin:9px auto 0;max-width:520px}
+.pbb{flex:none;width:44px;height:44px;border-radius:50%;border:none;background:var(--grad);color:#08111c;font-size:17px;cursor:pointer;display:grid;place-items:center}
+.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;margin:8px auto 0;max-width:560px}
 .bar>i{display:block;height:100%;width:0;border-radius:99px;background:var(--grad)}
-.msg{max-width:520px;margin:6px auto 0;font-size:11px;color:var(--tx3);line-height:1.5;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{max-width:560px;margin:6px auto 0;font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msg.warn{color:var(--warn)}
 .msg.err{color:var(--err)}
-.vol{display:flex;align-items:center;gap:8px;max-width:520px;margin:8px auto 0}
+.vol{display:flex;align-items:center;gap:8px;max-width:560px;margin:6px auto 0}
 .vol span{font-size:11px;color:var(--tx3);flex:none}
 input[type=range]{flex:1;accent-color:var(--ac)}
+
+/* 管理员登录遮罩 */
+.login-mask{position:fixed;inset:0;z-index:100;background:rgba(8,12,20,.92);backdrop-filter:blur(18px);
+  display:none;align-items:center;justify-content:center;padding:20px}
+.login-mask.show{display:flex}
+.login-box{width:100%;max-width:380px;background:#111927;border:1px solid var(--line);border-radius:22px;padding:22px}
+.login-box h2{margin:0 0 6px;font-size:18px}
+.login-box p{margin:0 0 16px;font-size:12px;color:var(--tx2)}
+.login-err{color:var(--err);font-size:12px;min-height:18px;margin-top:8px}
 </style>
 </head>
 <body>
+
+<div class="login-mask" id="loginMask">
+  <div class="login-box">
+    <h2>管理员登录</h2>
+    <p>R1 小智云端媒体服务后台（请通过 HTTPS 路径 <code>/r1-admin/</code> 访问）</p>
+    <div class="srch">
+      <input type="password" id="loginPass" placeholder="输入管理员密码（R1_ADMIN_PASSWORD）" autocomplete="current-password">
+      <button class="btn pri" id="bLogin">登录</button>
+    </div>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
 <div class="wrap">
   <div class="top">
-    <div class="r1"><span class="dot" id="dot"></span><span class="nm">R1XiaoZhi_MediaServer <span id="ver" style="color:var(--tx3);font-weight:400"></span></span></div>
+    <div class="r1">
+      <span class="dot" id="dot"></span>
+      <span class="nm">R1XiaoZhi_MediaServer <span id="ver" style="color:var(--tx3);font-weight:400"></span></span>
+      <span class="pill btn-pill" id="bLogout" style="display:none">退出</span>
+    </div>
     <div class="sub">
-      <span class="pill" id="pSrc">音源 —</span>
+      <span class="pill" id="pSrc">六平台聚合</span>
       <span class="pill" id="pPool">曲库 —</span>
-      <span class="pill" id="pLx">落雪 docker —</span>
+      <span class="pill" id="pXq">小柒音乐 —</span>
     </div>
     <div class="tabs">
-      <div class="tab on" data-t="lib">曲库</div>
-      <div class="tab" data-t="src">音源</div>
+      <div class="tab on" data-t="lib">曲库试听</div>
+      <div class="tab" data-t="src">小柒音源 &amp; R1 接入</div>
     </div>
   </div>
 
@@ -168,89 +179,103 @@ input[type=range]{flex:1;accent-color:var(--ac)}
       <span class="hint"><a href="#" id="bNew">换一批（在线）</a> · <a href="#" id="bBack" style="display:none">回到曲库</a></span>
     </div>
     <div class="scroll" id="list"><div class="note">载入中…</div></div>
-    <div class="note">三块都能在底部播放条试听：本地走 <b>/m/</b> 直链，在线走 <b>/r/</b>
-      （点一下才现场取链），电台是外部直播流 —— 直播没有进度条是正常的。<br>
-      关掉的块在这里也会标「已关闭」，跟小智那边看到的一致。</div>
+    <div class="note">在线歌曲与有声书通过 <b>小柒音乐云端 API</b> 解析与中转播放；电台默认由 R1 音箱直连直播流。</div>
   </div>
 
-  <!-- ---------- 音源 ---------- -->
+  <!-- ---------- 小柒音源 & R1 接入 ---------- -->
   <div class="card" id="pgSrc" style="display:none">
-    <div class="ttl" style="margin-top:0">给小智的可见范围<small style="font-weight:400;color:var(--tx3)">关掉的块<b>根本不进</b> /index.json —— 小智拿不到</small></div>
-    <div class="li tgl" data-k="local">
-      <div class="tx"><div class="a">本地音乐库</div><div class="b" id="hLocal">你 NAS 上的音频文件</div></div>
-      <div class="sw" id="swLocal">开</div>
-    </div>
-    <div class="li tgl" data-k="online">
-      <div class="tx"><div class="a">在线音乐库</div><div class="b" id="hOnline">随机 100 首在线池（惰性取链）</div></div>
-      <div class="sw" id="swOnline">开</div>
-    </div>
-    <div class="li tgl" data-k="radio">
-      <div class="tx"><div class="a">网络电台</div><div class="b" id="hRadio">files/radios.json 里的台</div></div>
-      <div class="sw" id="swRadio">开</div>
-    </div>
-    <div class="li tgl" data-k="audiobook">
-      <div class="tx"><div class="a">有声书 / 节目</div><div class="b" id="hAudiobook">有声书 / 评书 / 相声 —— 关掉后普通搜索只出音乐</div></div>
-      <div class="sw" id="swAudiobook">开</div>
-    </div>
-    <div class="li tgl" data-k="abLocal">
-      <div class="tx"><div class="a">本地有声书库</div><div class="b" id="hAbLocal">扫 NAS 音乐目录里的有声书 —— 关掉后小智和网页都拿不到</div></div>
-      <div class="sw" id="swAbLocal">开</div>
-    </div>
-    <div class="note">改完前三块要不要去 R1 控制台 <code>/api/act?op=reload</code> 重拉一次曲库 —— 小智手里的列表才会跟着变。<br>
-      「有声书 / 节目」开关管的是<b>搜索结果</b>（含小智语音点歌）：关掉后普通搜索只出音乐，改完立刻生效不用 reload。<br>
-      「本地有声书库」扫的是**独立目录** <code>/audiobook</code>（compose 里单独挂载，只放有声书），四种命名都认：
-      <code>书名-第1集-标题</code>、<code>书名 第1集 标题</code>、<code>1.书名-标题</code>、
-      <code>三体139-【黑暗森林Ⅱ】第85集</code>（合集→子书→集）。
-      <a href="javascript:void(0)" id="bAbl">重扫磁盘</a>
-      <span id="ablStat">—</span></div>
-
-    <div class="ttl">落雪 docker（lxserver）<small style="font-weight:400;color:var(--tx3)">取链的<b>唯一</b>通道</small></div>
+    <div class="ttl">R1 音箱音乐源地址（路径密钥鉴权）<span class="hint" id="r1AuthBadge">—</span></div>
     <div class="srch">
-      <input type="text" id="lxBase" placeholder="http://192.168.2.189:9527">
-      <button class="btn pri" id="bLx">保存</button>
-      <button class="btn" id="bLxTest" title="五步实测：首页 → 出网 → 搜索 → 取链 → 直链验真">测一下</button>
-      <button class="btn" id="bLxClr">停用</button>
+      <input type="text" id="r1PrimaryUrl" readonly placeholder="载入中…">
+      <button class="btn sm pri" id="bCopyPrimary">复制主链</button>
+      <button class="btn sm danger" id="bResetKey">重置密钥</button>
     </div>
-    <div class="note" id="lxNote">—</div>
-    <div class="note" id="lxTest" style="display:none"></div>
+    <div class="srch" id="r1StandbyRow" style="display:none">
+      <input type="text" id="r1StandbyUrl" readonly>
+      <button class="btn sm" id="bCopyStandby">复制备链</button>
+    </div>
+    <div class="note">
+      将上方地址填入 R1 控制台（<code>:8080</code>）音乐源即可，<b>无需修改或重刷 V2.0.5 APK</b>。<br>
+      默认采用 <code>http://.../r1/&lt;密钥&gt;/index.json</code> 规避 Android 5.1 证书与 301 问题；重置密钥后旧链接立即失效。
+    </div>
 
-    <div class="ttl">默认音质<small style="font-weight:400;color:var(--tx3)">取链先试这一档，不行再挪档</small></div>
+    <div class="ttl">小柒音乐云端上游（20M 主 + 5M 备自动容灾）</div>
+    <div class="srch">
+      <input type="text" id="xqPrimary" placeholder="主节点，如 http://host.docker.internal:8604/plugins/suxin-music">
+    </div>
+    <div class="srch">
+      <input type="text" id="xqStandby" placeholder="备节点（可选），如 https://xq.suxinwl.com/plugins/suxin-music">
+    </div>
+    <div class="srch">
+      <select id="xqAuthMode">
+        <option value="open">开放模式（open · 无需口令/登录）</option>
+        <option value="passcode">访问口令（passcode · X-Music-Passcode）</option>
+        <option value="member">会员模式（member · Token 或账号密码自动续签）</option>
+      </select>
+    </div>
+    <div class="srch" id="rowPasscode" style="display:none">
+      <input type="password" id="xqPasscode" placeholder="输入小柒音乐访问口令（留空保持不变）">
+    </div>
+    <div id="rowMember" style="display:none">
+      <div class="srch">
+        <input type="password" id="xqToken" placeholder="X-Music-Token（或留空使用下方账号密码自动登录）">
+      </div>
+      <div class="srch">
+        <input type="text" id="xqUser" placeholder="会员用户名（可选）">
+        <input type="password" id="xqPass" placeholder="会员密码（留空保持不变）">
+      </div>
+    </div>
+    <div class="srch">
+      <button class="btn pri" id="bXqSave">保存并五步自检</button>
+      <button class="btn" id="bXqTest">测一下</button>
+      <button class="btn" id="bXqClr">停用</button>
+    </div>
+    <div class="note" id="xqNote">—</div>
+    <div class="note" id="xqTest" style="display:none"></div>
+
+    <div class="ttl">云端默认音质 &amp; 码率封顶<span class="hint">保护 20M/5M 云主机带宽</span></div>
     <div class="srch">
       <select id="qSel">
-        <option value="128k">128k（默认 · 出链最快）</option>
-        <option value="192k">192k</option>
-        <option value="320k">320k（高 · 常给中转地址，多半出不去）</option>
+        <option value="128k">128k（推荐 · ~0.13 Mbps/台 · 省带宽秒开）</option>
+        <option value="192k">192k（均衡 · ~0.19 Mbps/台）</option>
+        <option value="320k">320k（高码率 · ~0.32 Mbps/台）</option>
       </select>
       <button class="btn pri" id="bQ">保存</button>
     </div>
     <div class="note" id="qNote">—</div>
 
-    <div class="ttl">具名用户<small style="font-weight:400;color:var(--tx3)">（可选）</small></div>
-    <div class="srch">
-      <input type="text" id="lxUser" placeholder="用户名（留空 = 匿名 open）">
-      <input type="password" id="lxTok" placeholder="lxserver 后台建的持久化 API Token">
+    <div class="ttl">给小智的可见范围<span class="hint">关掉的块不会进入 /index.json</span></div>
+    <div class="li tgl" data-k="online">
+      <div class="tx"><div class="a">在线音乐库</div><div class="b" id="hOnline">小柒音乐多平台热歌池（惰性取链）</div></div>
+      <div class="sw" id="swOnline">开</div>
     </div>
-    <div class="note">
-      匿名（open）用户就能用「公开订阅源」取链。只有 lxserver 后台开了公开用户限制、
-      或某个源被设成非公开，才需要这一对。<br>
-      保存时会顺手跑五步自检（首页 → 出网 → 搜索 → 取链 → 直链验真）——
-      首页连通 ≠ 取链可用，填错地址 / 容器网络隔离当场看得见。
+    <div class="li tgl" data-k="radio">
+      <div class="tx"><div class="a">网络电台</div><div class="b" id="hRadio">files/radios.json 里的直播台</div></div>
+      <div class="sw" id="swRadio">开</div>
     </div>
-
+    <div class="li tgl" data-k="audiobook">
+      <div class="tx"><div class="a">在线有声书 / 节目</div><div class="b" id="hAudiobook">有声书 / 评书 / 相声 —— 关掉后普通搜索仅出音乐</div></div>
+      <div class="sw" id="swAudiobook">开</div>
+    </div>
+    <div class="li tgl" data-k="local">
+      <div class="tx"><div class="a">本地音乐库（非云端模式用）</div><div class="b" id="hLocal">云端部署默认关闭</div></div>
+      <div class="sw" id="swLocal">关</div>
+    </div>
+    <div class="li tgl" data-k="abLocal">
+      <div class="tx"><div class="a">本地有声书库（非云端模式用）</div><div class="b" id="hAbLocal">云端部署默认关闭</div></div>
+      <div class="sw" id="swAbLocal">关</div>
+    </div>
   </div>
 
   <div class="foot">
-    <b>R1XiaoZhi_MediaServer</b>（本地音乐库 + 在线音源 + 网络电台，一个容器一个端口）<br>
-    语音点歌：把 <code>http://&lt;NAS&gt;:8100/index.json</code> 写进 R1 的 <code>files/music_index</code>
-    —— <b>只写这一条</b>，三块内容都在里面。<br>
-    再对小智说「播放第 3 首」或直接报歌名。<br>
-    改过开关 / 点过「换一批」后，去 R1 控制台 <code>/api/act?op=reload</code> 重新拉一次曲库。
+    <b>R1XiaoZhi_MediaServer v2.0.0</b> · 小柒音乐云端适配版（无爱快 / 无 lxserver 依赖）<br>
+    改过开关 / 换一批后，可在 R1 控制台执行 <code>op=reload</code> 刷新曲库。
   </div>
 </div>
 
 <footer class="pb">
   <div class="row">
-    <div class="tx"><div class="a" id="npA">未在播放</div><div class="b" id="npB">点一首歌试试</div></div>
+    <div class="tx"><div class="a" id="npA">未在播放</div><div class="b" id="npB">点一首歌试听</div></div>
     <button class="pbb" id="bPlay">▶</button>
   </div>
   <div class="bar"><i id="npBar"></i></div>
@@ -266,37 +291,125 @@ var esc = function (s) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
   });
 };
-/* 曲库分三块：本地 / 在线 / 网络电台。
-   LIB = 服务端 /api/lib 一次给全的三块；Q = 搜索词（本地+电台浏览器内过滤，在线走服务端） */
+
+// 自动兼容根路径（/）与 Nginx 反代子路径（/r1-admin/）
+var BASE = location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+function apiUrl(p) { return BASE + p; }
+
+function getAdminTok() {
+  try { return sessionStorage.getItem('r1_admin_token') || ''; } catch (e) { return ''; }
+}
+function setAdminTok(t) {
+  try {
+    if (t) sessionStorage.setItem('r1_admin_token', t);
+    else sessionStorage.removeItem('r1_admin_token');
+  } catch (e) {}
+}
+
+function showLogin(hint) {
+  $('loginMask').className = 'login-mask show';
+  $('loginErr').textContent = hint || '';
+  setTimeout(function () { $('loginPass').focus(); }, 50);
+}
+function hideLogin() {
+  $('loginMask').className = 'login-mask';
+  $('loginErr').textContent = '';
+  $('loginPass').value = '';
+}
+
+async function apiFetch(p, opt) {
+  opt = opt || {};
+  var headers = Object.assign({}, opt.headers || {});
+  var tok = getAdminTok();
+  if (tok) headers['X-R1-Admin-Token'] = tok;
+  var r = await fetch(apiUrl(p), Object.assign({ credentials: 'same-origin' }, opt, { headers: headers }));
+  var j = await r.json().catch(function () { return {}; });
+  if (r.status === 401 && j && j.needLogin) {
+    setAdminTok('');
+    showLogin('会话已过期，请重新登录');
+    throw new Error('需要登录管理员后台');
+  }
+  return j;
+}
+
 var LIB = { local: [], online: [], radios: [] };
-var OFF = { local: false, online: false, radio: false };
-var CLS = { local: false, online: false, radio: false };  // 三块各自的折叠状态
-var ALL = { local: false, radio: false };                 // 本地/电台默认只渲染前 CAP 行
-var CAP = 150;
+var OFF = { local: true, online: false, radio: false };
+var CLS = { local: true, online: false, radio: false };
+var ALL = { local: false, radio: false };
+var CAP = 150, CLOUD_MODE = false;
 var SRES = [], Q = '', CUR = '', PLAYING = false;
-/* 有声书类目：AB=开关；ABRES=服务端 kind=program 的结果；ABG/ABS=分组顺序与折叠状态 */
 var AB = false, ABRES = [], ABG = [], ABS = {};
+
+/* ---------------- 登录检查与登出 ---------------- */
+async function bootstrap() {
+  try {
+    var me = await fetch(apiUrl('/api/admin/me'), {
+      credentials: 'same-origin',
+      headers: getAdminTok() ? { 'X-R1-Admin-Token': getAdminTok() } : {},
+    }).then(function (x) { return x.json(); });
+    CLOUD_MODE = !!me.cloudMode;
+    $('ver').textContent = me.ver ? 'v' + me.ver : '';
+    $('bLogout').style.display = me.required ? '' : 'none';
+    if (me.required && !me.loggedIn) {
+      showLogin('');
+      return;
+    }
+    hideLogin();
+    await Promise.all([loadStat(), loadLib(false)]);
+  } catch (e) {
+    msg('初始化失败：' + e.message, 'err');
+  }
+}
+
+$('bLogin').onclick = async function () {
+  var pw = $('loginPass').value;
+  if (!pw) { $('loginErr').textContent = '请输入密码'; return; }
+  this.disabled = true;
+  $('loginErr').textContent = '验证中…';
+  try {
+    var r = await fetch(apiUrl('/api/admin/login'), {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw }),
+    }).then(function (x) { return x.json(); });
+    if (r && r.ok) {
+      setAdminTok(r.token || '');
+      hideLogin();
+      await bootstrap();
+    } else {
+      $('loginErr').textContent = (r && r.error) || '密码错误';
+    }
+  } catch (e) {
+    $('loginErr').textContent = '登录请求失败：' + e.message;
+  }
+  this.disabled = false;
+};
+$('loginPass').onkeydown = function (e) { if (e.key === 'Enter') $('bLogin').click(); };
+
+$('bLogout').onclick = async function () {
+  try { await apiFetch('/api/admin/logout', { method: 'POST' }); } catch (e) {}
+  setAdminTok('');
+  showLogin('已退出登录');
+};
 
 /* ---------------- 曲库 ---------------- */
 async function loadLib(fresh) {
   $('libTtl').textContent = fresh ? '正在换一批在线…' : '载入中…';
   try {
-    var r = await fetch('/api/lib?n=100' + (fresh ? '&fresh=1' : ''))
-      .then(function (x) { return x.json(); });
+    var r = await apiFetch('/api/lib?n=100' + (fresh ? '&fresh=1' : ''));
+    CLOUD_MODE = !!r.cloudMode;
     LIB.local = r.local || [];
     LIB.online = r.online || [];
     LIB.radios = r.radios || [];
     OFF = r.off || OFF;
     var c = r.counts || {};
-    $('pPool').textContent = '曲库 ' + ((c.local || 0) + (c.online || 0))
-      + ' 首 · 电台 ' + (c.radio || 0) + ' 个';
+    $('pPool').textContent = '在线 ' + (c.online || 0) + ' 首 · 电台 ' + (c.radio || 0) + ' 个';
     render();
   } catch (e) {
     $('list').innerHTML = '<div class="note">载入失败：' + esc(e.message) + '</div>';
   }
 }
 
-/** 本地 / 电台全量已在手上，直接在浏览器里过滤，不用再问服务端 */
 function filt(list) {
   if (!Q) return list;
   var q = Q.toLowerCase();
@@ -332,12 +445,12 @@ function rows(list, kind) {
 function addForm() {
   return '<div class="badd">'
     + '<input type="text" id="rName" placeholder="电台名，如 音乐之声">'
-    + '<input type="text" id="rUrl" placeholder="https://… 流地址">'
+    + '<input type="text" id="rUrl" placeholder="http(s)://… 流地址">'
     + '<button class="btn sm pri" id="bRAdd">添加</button></div>';
 }
 
 function block(kind, name, list) {
-  var empty = OFF[kind] ? '已在「音源」页关闭 —— 小智也看不到这一块' : '（空）';
+  var empty = OFF[kind] ? '已关闭 —— 小智看不到这一块' : '（空）';
   return '<div class="blk' + (CLS[kind] ? ' cls' : '') + '">'
     + '<div class="bh" data-h="' + kind + '">'
     + '<span class="bt">' + name + '</span>'
@@ -355,15 +468,16 @@ function render() {
   var on = Q ? SRES : LIB.online;
   var lo = filt(LIB.local), ra = filt(LIB.radios);
   $('libTtl').textContent = Q
-    ? '「' + Q + '」· 本地 ' + lo.length + ' · 在线 ' + SRES.length + ' · 电台 ' + ra.length
-    : '点一下即播 · 三块都能试听';
+    ? '「' + Q + '」· 在线 ' + SRES.length + ' · 电台 ' + ra.length
+    : '点一下即播 · 云端小柒音乐试听';
   $('bBack').style.display = Q ? '' : 'none';
   $('bNew').style.display = Q ? 'none' : '';
-  box.innerHTML = block('local', '本地音乐库', lo)
-    + block('online', '在线音乐库', on)
-    + block('radio', '网络电台', ra);
+  var html = block('online', '在线音乐库（小柒音乐）', on) + block('radio', '网络电台', ra);
+  if (!CLOUD_MODE || !OFF.local || lo.length) {
+    html += block('local', '本地音乐库', lo);
+  }
+  box.innerHTML = html;
 
-  // 「添加电台」是每次重建出来的，得重新挂；其余全走事件委托
   var b = $('bRAdd');
   if (b) b.onclick = addRadio;
 
@@ -383,13 +497,12 @@ function render() {
   };
 }
 
-/* ---------------- 网络电台：自己加台 / 删台 ---------------- */
 async function saveRadios(list) {
   try {
-    var r = await fetch('/api/radios', {
+    var r = await apiFetch('/api/radios', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(list.map(function (x) { return { name: x.name, url: x.url }; })),
-    }).then(function (x) { return x.json(); });
+    });
     if (r && r.ok) {
       LIB.radios = (r.radios || []).map(function (x) {
         return { src: 'radio', name: x.name, title: x.name, url: x.url };
@@ -422,50 +535,39 @@ function addRadio() {
 
 async function addToPool(t) {
   if (!t) return;
-  var r = await fetch('/api/pool/add', {
+  var r = await apiFetch('/api/pool/add', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(t),
-  }).then(function (x) { return x.json(); }).catch(function () { return { added: 0 }; });
-  msg(r.added ? '已加入曲库（第 ' + r.total + ' 首）—— 语音点歌也能点到它了' : '曲库里已经有这首歌了');
+  }).catch(function () { return { added: 0 }; });
+  msg(r.added ? '已加入在线池（共 ' + r.total + ' 首）' : '曲库里已经有这首歌了');
 }
 
-/* ---------------- 搜索：本地 + 电台在浏览器里过滤，在线问服务端 ----------------
-   「有声书」开关打开时走另一条：服务端 kind=program 只回有声书/评书/相声，
-   前端按「本」汇总（renderAb）。 */
+/* ---------------- 搜索 / 有声书 ---------------- */
 async function doSearch() {
   Q = $('q').value.trim();
   if (!Q) { SRES = []; ABRES = []; render(); return; }
   $('libTtl').textContent = '搜索中…';
   try {
     if (AB) {
-      var ra = await fetch('/api/search?q=' + encodeURIComponent(Q) + '&n=100&kind=program')
-        .then(function (x) { return x.json(); });
+      var ra = await apiFetch('/api/search?q=' + encodeURIComponent(Q) + '&n=50&source=kw&kind=program');
       ABRES = ra.list || [];
       renderAb();
-      if (!ABRES.length) msg('没认出有声书 —— 试试带上「有声 / 评书 / 相声 / 广播剧」再搜', 'warn');
+      if (!ABRES.length) msg('没认出有声书 —— 试试带上「有声 / 评书 / 相声」再搜', 'warn');
       return;
     }
-    var r = await fetch('/api/search?q=' + encodeURIComponent(Q) + '&n=30')
-      .then(function (x) { return x.json(); });
+    var r = await apiFetch('/api/search?q=' + encodeURIComponent(Q) + '&n=30');
     SRES = r.list || [];
     render();
-    if (!SRES.length) msg('在线没搜到 —— 本地和电台的命中看下面三块', 'warn');
+    if (!SRES.length) msg('在线没搜到', 'warn');
   } catch (e) {
     SRES = []; ABRES = []; render();
-    msg('在线搜索失败：' + e.message, 'err');
+    msg('搜索失败：' + e.message, 'err');
   }
 }
 
-/* ---------------- 有声书类目：结果按「本」汇总 ----------------
-   分组键 = source+albumId（落雪给的 albumId 是书级的，整本书同号）。
-   书名取专辑名第一段（|·分隔，如「道诡异仙 | 精品声音剧 | …」→ 道诡异仙），
-   副行 = 播音者 + 专辑名余段；集数行点一下直接播（/r/ 惰性取链）。 */
 function bookName(items) {
   var t0 = items[0] || {};
   var alb = String(t0.album || '');
-  if (alb) {
-    var seg = alb.split(/[|｜·]/)[0].trim();
-    if (seg) return seg;
-  }
+  if (alb) { var seg = alb.split(/[|｜·]/)[0].trim(); if (seg) return seg; }
   var m = /《(.+?)》/.exec(String(t0.title || ''));
   return m ? m[1] : String(t0.title || '(未命名)');
 }
@@ -477,13 +579,12 @@ function bookSub(items) {
 }
 function epSort(a, b) {
   var ea = a.ep || 0, eb = b.ep || 0;
-  if ((ea > 0) !== (eb > 0)) return ea > 0 ? -1 : 1;   // 有集号的排前，凑不出的垫底
+  if ((ea > 0) !== (eb > 0)) return ea > 0 ? -1 : 1;
   if (ea !== eb) return ea - eb;
   return String(a.title || '').localeCompare(String(b.title || ''), 'zh-Hans-CN', { numeric: true });
 }
 function renderAb() {
-  var box = $('list');
-  var groups = {}, order = [];
+  var box = $('list'), groups = {}, order = [];
   for (var i = 0; i < ABRES.length; i++) {
     var t = ABRES[i];
     var key = (t.source || 'kw') + '|' + (t.albumId || t.album || t.title);
@@ -494,198 +595,124 @@ function renderAb() {
   order.forEach(function (k) { groups[k].sort(epSort); });
   var flat = [], html = '';
   for (var g = 0; g < order.length; g++) {
-    var items = groups[order[g]];
-    var closed = !!ABS[order[g]];
+    var items = groups[order[g]], closed = !!ABS[order[g]];
     html += '<div class="blk' + (closed ? ' cls' : '') + '">'
       + '<div class="bh" data-g="' + g + '">'
       + '<span class="bt">📖 ' + esc(bookName(items)) + '</span>'
       + '<span class="bc">' + items.length + ' 集</span>'
-      + '<span class="bs">' + (closed ? '展开' : '收起') + '</span><span class="bd"></span>'
-      + '</div><div class="bl">';
+      + '<span class="bs">' + (closed ? '展开' : '收起') + '</span><span class="bd"></span></div><div class="bl">';
     for (var j = 0; j < items.length; j++) {
-      var it = items[j];
-      var idx = flat.length; flat.push(it);
+      var it = items[j], idx = flat.length; flat.push(it);
       html += '<div class="li' + (CUR && CUR === it.url ? ' cur' : '') + '" data-fi="' + idx + '">'
         + '<div class="n">' + (it.ep || (j + 1)) + '</div>'
         + '<div class="tx"><div class="a">' + esc(it.title || '(未命名)') + '</div>'
         + '<div class="b">' + esc(bookSub(items) + (it.duration ? ' · ' + it.duration : '')) + '</div></div>'
-        + '<div class="plus" data-fadd="' + idx + '">＋</div>'
-        + '</div>';
+        + '<div class="plus" data-fadd="' + idx + '">＋</div></div>';
     }
     html += '</div></div>';
   }
   $('libTtl').textContent = '「' + Q + '」· 有声书 ' + order.length + ' 本 ' + ABRES.length + ' 集';
-  $('bBack').style.display = '';
-  $('bNew').style.display = 'none';
-  box.innerHTML = html
-    || '<div class="note" style="padding:8px">（没认出有声书 —— 试试带「有声 / 评书 / 相声」等词，或直接搜书名）</div>';
+  $('bBack').style.display = ''; $('bNew').style.display = 'none';
+  box.innerHTML = html || '<div class="note" style="padding:8px">（未找到有声书）</div>';
   box.onclick = function (e) {
     var el = e.target;
     var g = function (n) { return el.getAttribute ? el.getAttribute(n) : null; };
     if (g('data-fadd') != null) { addToPool(flat[+g('data-fadd')]); return; }
     var hb = el.closest ? el.closest('.bh') : null;
-    if (hb) {
-      var key = ABG[+hb.getAttribute('data-g')];
-      ABS[key] = !ABS[key];
-      renderAb();
-      return;
-    }
+    if (hb) { var key = ABG[+hb.getAttribute('data-g')]; ABS[key] = !ABS[key]; renderAb(); return; }
     var row = el.closest ? el.closest('.li') : null;
     if (!row) return;
     play(flat[+row.getAttribute('data-fi')], 'online');
   };
 }
 
-/* ---------------- 播放：三块共用底部播放条 ----------------
-   本地 /m/<file> 是直链；在线 /r/<source>/<rid> 由服务端现场取链再转发；
-   电台是外部流地址。三种都是「给 audio 一个 URL」，前端不用再自己取链。 */
+/* ---------------- 播放 ---------------- */
 var au = $('au');
 async function play(t, kind) {
   if (!t) return;
-  /* 兜底：老版本服务端的搜索结果不带 url（只有 source/rid）。
-     这里按惰性地址补一个，跟 /index.json 里的在线条目同款。 */
-  if (!t.url && t.rid) {
-    t.url = '/r/' + (t.source || 'kw') + '/' + t.rid
+  var playUrl = t.url;
+  if (!playUrl && t.rid) {
+    playUrl = apiUrl('/r/' + (t.source || 'kw') + '/' + t.rid
       + '?title=' + encodeURIComponent(t.title || '')
-      + '&artist=' + encodeURIComponent(t.artist || '');
+      + '&artist=' + encodeURIComponent(t.artist || ''));
   }
-  if (!t.url) return;
-  CUR = t.url;
+  if (!playUrl) return;
+  CUR = t.url || playUrl;
   render();
   $('npA').textContent = t.title || t.name || '(未命名)';
-  $('npB').textContent = kind === 'radio'
-    ? String(t.url || '')
-    : ([t.artist, t.album].filter(Boolean).join(' · ') || '准备播放…');
-  msg(kind === 'radio' ? '连接电台流…' : (kind === 'online' ? '在线取链 + 缓冲…' : '缓冲中…'));
+  $('npB').textContent = kind === 'radio' ? String(playUrl) : ([t.artist, t.album].filter(Boolean).join(' · ') || '准备播放…');
+  msg(kind === 'radio' ? '连接电台流…' : '小柒音乐解析并缓冲中…');
   try {
-    au.src = t.url;
+    au.src = playUrl;
     au.volume = (+$('vol').value || 80) / 100;
     await au.play();
     PLAYING = true;
     $('bPlay').textContent = '❚❚';
-    $('npB').textContent = kind === 'radio'
-      ? '直播流 · ' + (t.name || '')
-      : [t.artist, kind === 'online' ? '在线（惰性取链）' : '本地文件'].filter(Boolean).join(' · ');
-    msg(kind === 'radio' ? '直播中 —— 直播流没有进度条，正常' : '');
+    msg(kind === 'radio' ? '直播中' : '');
   } catch (e) {
     msg('播放失败：' + ((e && e.message) || e), 'err');
   }
 }
-
 function msg(s, cls) { var m = $('msg'); m.textContent = s || ''; m.className = 'msg' + (cls ? ' ' + cls : ''); }
 
-/* ---------------- 三块曲库的可见性开关 ---------------- */
-var MEDIA = { local: true, online: true, radio: true, audiobook: true };
-var MEDIA_TXT = {
-  local: '你 NAS 上的音频文件',
-  online: '随机 100 首在线池（惰性取链）',
-  radio: 'files/radios.json 里的台',
-  audiobook: '有声书 / 评书 / 相声 —— 关掉后普通搜索只出音乐（🎧 有声书类目不受影响）',
-  abLocal: '扫 NAS 音乐目录里的有声书文件夹（书名/合集/集）',
-};
-
-function renderMedia() {
-  ['local', 'online', 'radio', 'audiobook', 'abLocal'].forEach(function (k) {
-    var id = k.charAt(0).toUpperCase() + k.slice(1);
-    var on = !!MEDIA[k];
-    var sw = $('sw' + id);
-    sw.textContent = on ? '开' : '关';
-    sw.className = 'sw ' + (on ? 'on' : 'off');
-    $('h' + id).textContent = MEDIA_TXT[k] + (on ? '' : '（已关闭 · 小智看不到）');
-  });
-}
-
-async function loadMedia() {
+/* ---------------- 密钥管理 ---------------- */
+async function loadR1Key() {
   try {
-    var r = await fetch('/api/media').then(function (x) { return x.json(); });
-    if (r && r.flags) MEDIA = r.flags;
-    renderMedia();
-  } catch (e) { /* 拉不到就保持上次的样子 */ }
-}
-
-async function toggleMedia(k) {
-  var next = {}; next[k] = !MEDIA[k];
-  try {
-    var r = await fetch('/api/media', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(next),
-    }).then(function (x) { return x.json(); });
-    if (r && r.flags) MEDIA = r.flags;
-    renderMedia();
-  } catch (e) { /* 网络问题就不动 UI */ }
-}
-
-Array.prototype.forEach.call(document.querySelectorAll('.li.tgl'), function (row) {
-  row.onclick = function () { toggleMedia(row.getAttribute('data-k')); };
-});
-
-/* ---------------- 默认音质（取链先试哪一档） ---------------- */
-var QDEF_TXT = {
-  '128k': '128k —— 绝大多数歌本来只有这一档，且给的多半是酷我真链，出链最快。',
-  '192k': '192k —— 中档；128k 取不到时会往上再试 320k。',
-  '320k': '320k —— 高档；实测经常命中「幻音音源」的中转地址（拿得到链但出不去），慢且容易失败。',
-};
-
-async function loadQuality() {
-  try {
-    var r = await fetch('/api/quality').then(function (x) { return x.json(); });
-    var q = r['default'] || '128k';
-    $('qSel').value = q;
-    $('qNote').innerHTML = '当前 <b>' + esc(q) + '</b>：' + esc(QDEF_TXT[q] || '')
-      + '<br>取链顺序 = 这首歌上次通的档 → 这一档 → 再往下/往上补。'
-      + '改了只影响<b>新</b>取链（已缓存的链不动），立刻生效，不用重启。';
-  } catch (e) { $('qNote').textContent = '读取失败：' + e.message; }
-}
-
-$('bQ').onclick = async function () {
-  var b = this; b.disabled = true;
-  $('qNote').textContent = '保存中…';
-  try {
-    var r = await fetch('/api/quality', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ 'default': $('qSel').value }),
-    }).then(function (x) { return x.json(); });
-    if (!r.ok) $('qNote').textContent = r.error || '保存失败';
-  } catch (e) { $('qNote').textContent = '保存失败：' + e.message; }
-  loadQuality();
-  b.disabled = false;
-};
-
-/* ---------------- 音源：落雪 docker（取链的唯一通道） ---------------- */
-async function loadStat() {
-  try {
-    var h = await fetch('/api/health').then(function (x) { return x.json(); });
-    $('pSrc').textContent = '搜索源 ' + (h.searchSources || []).length + ' 个';
-    $('ver').textContent = h.ver ? 'v' + h.ver : '';
-    if (h.abl && $('ablStat')) {
-      $('ablStat').innerHTML = h.abl.err
-        ? (' · 读取失败：' + esc(h.abl.err))
-        : (' · 认出 <b>' + (h.abl.books || 0) + '</b> 本（目录 ' + esc(h.abl.dir || '') + '）');
+    var r = await apiFetch('/api/r1key');
+    $('r1AuthBadge').textContent = r.authRequired ? '已启用路径密钥鉴权' : '未启用鉴权（仅局域网建议）';
+    $('r1PrimaryUrl').value = r.primaryIndexUrl || '';
+    if (r.standbyIndexUrl) {
+      $('r1StandbyRow').style.display = '';
+      $('r1StandbyUrl').value = r.standbyIndexUrl;
+    } else {
+      $('r1StandbyRow').style.display = 'none';
     }
-  } catch (e) { /* 顶栏是装饰，失败不弹错 */ }
-  await loadLx();
-  await loadQuality();
-  await loadMedia();
+  } catch (e) {}
 }
 
-/* 本地有声书库：重扫磁盘（加了新书/改了文件名后点一下，不用重启容器） */
-if ($('bAbl')) $('bAbl').onclick = async function () {
-  $('ablStat').textContent = ' · 重扫中…';
+async function copyText(txt, label) {
+  if (!txt) return;
   try {
-    var r = await fetch('/api/abl/rescan').then(function (x) { return x.json(); });
-    $('ablStat').innerHTML = ' · 认出 <b>' + (r.total || 0) + '</b> 本（目录 ' + esc(r.dir || '') + '）';
-  } catch (e) { $('ablStat').textContent = ' · 重扫失败：' + e.message; }
+    await navigator.clipboard.writeText(txt);
+    msg('已复制' + label);
+  } catch (e) {
+    msg('请手动选中文本框复制' + label, 'warn');
+  }
+}
+$('bCopyPrimary').onclick = function () { copyText($('r1PrimaryUrl').value, '主节点 R1 音乐源地址'); };
+$('bCopyStandby').onclick = function () { copyText($('r1StandbyUrl').value, '备节点 R1 音乐源地址'); };
+
+$('bResetKey').onclick = async function () {
+  if (!confirm('确认重置 R1 路径密钥？\n重置后旧地址立即失效，需要在 R1 音箱控制台 (:8080) 重新填入新地址。')) return;
+  this.disabled = true;
+  try {
+    var r = await apiFetch('/api/r1key/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    if (r && r.ok) {
+      $('r1PrimaryUrl').value = r.primaryIndexUrl || '';
+      if (r.standbyIndexUrl) $('r1StandbyUrl').value = r.standbyIndexUrl;
+      msg('已生成新密钥，请同步更新 R1 音箱音乐源');
+    } else {
+      msg('重置失败：' + ((r && r.error) || '未知'), 'err');
+    }
+  } catch (e) { msg('重置失败：' + e.message, 'err'); }
+  this.disabled = false;
 };
 
-/* 「最近一次真实取链」距今多久（1.1.0 起绿灯只认这个，不再「配置了就叫正常」） */
+/* ---------------- 小柒音乐配置与五步自检 ---------------- */
+function syncAuthInputs() {
+  var m = $('xqAuthMode').value;
+  $('rowPasscode').style.display = m === 'passcode' ? '' : 'none';
+  $('rowMember').style.display = m === 'member' ? '' : 'none';
+}
+$('xqAuthMode').onchange = syncAuthInputs;
+
 function agoTxt(ts) {
   var m = Math.max(1, Math.round((Date.now() - ts) / 60000));
   return m < 60 ? m + ' 分钟前' : Math.round(m / 60) + ' 小时前';
 }
 
-/* 五步自检结果渲染（保存与「测一下」共用） */
 function renderTest(t) {
-  var el = $('lxTest');
+  var el = $('xqTest');
   el.style.display = '';
   var lines = (t.steps || []).map(function (s) {
     return '<div>' + (s.ok ? '✅' : '❌') + ' ' + esc(s.name) + ' · ' + s.ms + 'ms'
@@ -697,110 +724,164 @@ function renderTest(t) {
     + (t.ok ? '✅ ' : '❌ ') + esc(t.msg || '') + '</b>' + lines;
 }
 
-async function loadLx() {
+async function loadXq() {
   try {
-    var r = await fetch('/api/lx').then(function (x) { return x.json(); });
-    if (r.base && !$('lxBase').value) $('lxBase').value = r.base;
-    if (r.user && !$('lxUser').value) $('lxUser').value = r.user;
-    /* ★ 1.1.0：绿灯只认「最近一次真实取链成功」。
-       以前这里只看「配置了 && 不在负缓存里」就亮绿灯 —— 威联通用户两个容器
-       网络隔离、每档 12s 全超时，页面照样显示「取链正常」，排查全靠猜。 */
+    var r = await apiFetch('/api/xq');
+    if (r.primaryBase && !$('xqPrimary').value) $('xqPrimary').value = r.primaryBase;
+    if (r.standbyBase && !$('xqStandby').value) $('xqStandby').value = r.standbyBase;
+    if (r.authMode) $('xqAuthMode').value = r.authMode;
+    if (r.username && !$('xqUser').value) $('xqUser').value = r.username;
+    syncAuthInputs();
+
     var now = Date.now();
-    var okFresh = r.lastOk && (now - r.lastOk < 1800000);   // 30 分钟内有真实成功
+    var okFresh = r.lastOk && (now - r.lastOk < 1800000);
     var badFresh = r.lastBad && (now - r.lastBad < 1800000);
-    var state, note;
+    var state = 'warn', note = '';
     if (!r.has) {
-      state = 'warn';
-      note = '<span style="color:var(--warn)">还没配置 —— 在线歌会全部取链失败，先填一个地址</span>';
-    } else if (r.dead) {
-      state = 'warn';
-      note = '已启用 <b>' + esc(r.base) + '</b>（' + esc(r.user || '匿名 open') + '）'
-        + ' · <span style="color:var(--err)">连续失败，负缓存中</span>'
-        + (r.lastBadErr ? '<br>最近失败：' + esc(r.lastBadErr) : '')
-        + '<br>点「测一下」看断在哪一环';
+      note = '<span style="color:var(--warn)">未配置小柒音乐上游 —— 请先填写主节点地址</span>';
     } else if (okFresh) {
       state = 'on';
-      note = '已启用 <b>' + esc(r.base) + '</b>（' + esc(r.user || '匿名 open') + '）'
-        + ' · <span style="color:var(--ok)">取链正常（' + agoTxt(r.lastOk) + '验证过）</span>';
+      note = '活跃节点 <b>' + esc(r.activeNode || 'primary') + '</b>（' + esc(r.activeBase || r.primaryBase) + '）'
+        + (r.primaryCoolingDown ? ' · <span style="color:var(--warn)">主节点冷却中（已切备）</span>' : '')
+        + ' · <span style="color:var(--ok)">取链正常（' + agoTxt(r.lastOk) + ' · ' + esc(r.lastProvider || 'xiaoqi') + '）</span>';
     } else if (badFresh) {
-      state = 'warn';
-      note = '已启用 <b>' + esc(r.base) + '</b>（' + esc(r.user || '匿名 open') + '）'
-        + ' · <span style="color:var(--err)">最近取链失败（' + agoTxt(r.lastBad) + '）</span>'
-        + (r.lastBadErr ? '：' + esc(r.lastBadErr) : '')
-        + '<br>点「测一下」看断在哪一环';
+      note = '已配置 <b>' + esc(r.primaryBase || r.standbyBase) + '</b> · <span style="color:var(--err)">最近取链失败（'
+        + agoTxt(r.lastBad) + '）：' + esc(r.lastBadErr || '') + '</span>';
     } else {
-      state = 'warn';
-      note = '已启用 <b>' + esc(r.base) + '</b>（' + esc(r.user || '匿名 open') + '）'
-        + ' · <span style="color:var(--warn)">已配置，但本容器还没成功取过链 —— 点「测一下」实测</span>';
+      note = '已配置主节点 <b>' + esc(r.primaryBase || '无') + '</b>'
+        + (r.standbyBase ? (' · 备节点 <b>' + esc(r.standbyBase) + '</b>') : '')
+        + ' · <span style="color:var(--warn)">点「测一下」验证五步链路</span>';
     }
     $('dot').className = 'dot ' + state;
-    $('pLx').textContent = r.has
-      ? ('落雪 docker ' + (r.user || '匿名') + (state === 'on' ? ' ✓' : ' ?'))
-      : '落雪 docker 未配置';
-    $('lxNote').innerHTML = note;
+    $('pXq').textContent = r.has ? ('小柒音乐 ' + (r.activeNode || 'primary') + (state === 'on' ? ' ✓' : ' ?')) : '小柒音乐未配置';
+    $('xqNote').innerHTML = note;
   } catch (e) {
     $('dot').className = 'dot warn';
-    $('lxNote').textContent = '读取失败：' + e.message;
+    $('xqNote').textContent = '读取失败：' + e.message;
   }
 }
 
-/* 「测一下」：五步真自检（首页/出网/搜索/取链/直链验真），断哪一环一眼可见 */
-$('bLxTest').onclick = async function () {
-  var b = this; b.disabled = true;
-  var el = $('lxTest'); el.style.display = '';
-  el.textContent = '自检中（最多 ~30s）…';
+$('bXqTest').onclick = async function () {
+  this.disabled = true;
+  $('xqTest').style.display = '';
+  $('xqTest').textContent = '五步自检中…';
   try {
-    var t = await fetch('/api/lx/selftest').then(function (x) { return x.json(); });
+    var t = await apiFetch('/api/xq/selftest');
     renderTest(t);
-    loadLx();
-  } catch (e) { el.textContent = '自检失败：' + e.message; }
-  b.disabled = false;
+    loadXq();
+  } catch (e) { $('xqTest').textContent = '自检失败：' + e.message; }
+  this.disabled = false;
 };
 
-$('bLx').onclick = async function () {
-  var b = this; b.disabled = true;
-  $('lxNote').textContent = '保存中（顺手跑五步自检）…';
+$('bXqSave').onclick = async function () {
+  this.disabled = true;
+  $('xqNote').textContent = '保存并运行五步自检中…';
   try {
-    var r = await fetch('/api/lx', {
+    var r = await apiFetch('/api/xq', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        base: $('lxBase').value.trim(),
-        user: $('lxUser').value.trim(),
-        token: $('lxTok').value.trim(),
+        primaryBase: $('xqPrimary').value.trim(),
+        standbyBase: $('xqStandby').value.trim(),
+        authMode: $('xqAuthMode').value,
+        passcode: $('xqPasscode').value.trim(),
+        token: $('xqToken').value.trim(),
+        username: $('xqUser').value.trim(),
+        password: $('xqPass').value.trim(),
       }),
-    }).then(function (x) { return x.json(); });
-    if (r.ok && r.base) {
-      var p = r.probe || {};
-      $('lxNote').innerHTML = '已保存 <b>' + esc(r.base) + '</b> · 首页连通 '
-        + (p.status
-            ? '<span style="color:var(--ok)">HTTP ' + p.status + '（' + p.ms + 'ms）</span>'
-            : '<span style="color:var(--err)">连不上：' + esc(p.err || '超时') + '</span>')
-        + '<br>★ 首页连通 ≠ 取链可用，看下面五步实测：';
-      if (r.test) renderTest(r.test);
-    } else {
-      $('lxNote').textContent = (r && (r.msg || r.error)) || '保存失败';
-    }
-    loadLx();
-  } catch (e) { $('lxNote').textContent = '保存失败：' + e.message; }
-  b.disabled = false;
-};
-$('bLxClr').onclick = async function () {
-  $('lxBase').value = ''; $('lxUser').value = ''; $('lxTok').value = '';
-  await fetch('/api/lx', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ base: '' }),
-  });
-  loadLx();
+    });
+    if (r && r.test) renderTest(r.test);
+    else if (r && r.error) $('xqNote').textContent = r.error;
+    loadXq();
+  } catch (e) { $('xqNote').textContent = '保存失败：' + e.message; }
+  this.disabled = false;
 };
 
-/* ---------------- 绑定 ---------------- */
+$('bXqClr').onclick = async function () {
+  $('xqPrimary').value = ''; $('xqStandby').value = '';
+  $('xqPasscode').value = ''; $('xqToken').value = ''; $('xqPass').value = '';
+  await apiFetch('/api/xq', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ primaryBase: '', standbyBase: '', clearSecrets: true }),
+  });
+  loadXq();
+};
+
+/* ---------------- 音质与开关 ---------------- */
+var QDEF_TXT = {
+  '128k': '128k（~0.13 Mbps/台）—— 云端 20M/5M 带宽最省方案，向小柒音乐透传 maxBitrateKbps=128。',
+  '192k': '192k（~0.19 Mbps/台）—— 音质与带宽均衡，透传 maxBitrateKbps=192。',
+  '320k': '320k（~0.32 Mbps/台）—— 高码率，20M 主机推荐，5M 备机并发较多时建议用 128k。',
+};
+async function loadQuality() {
+  try {
+    var r = await apiFetch('/api/quality');
+    var q = r['default'] || '128k';
+    $('qSel').value = q;
+    $('qNote').innerHTML = '当前 <b>' + esc(q) + '</b>：' + esc(QDEF_TXT[q] || '');
+  } catch (e) {}
+}
+$('bQ').onclick = async function () {
+  this.disabled = true;
+  try {
+    await apiFetch('/api/quality', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 'default': $('qSel').value }),
+    });
+  } catch (e) {}
+  await loadQuality();
+  this.disabled = false;
+};
+
+var MEDIA = { local: false, online: true, radio: true, audiobook: true, abLocal: false };
+function renderMedia() {
+  ['online', 'radio', 'audiobook', 'local', 'abLocal'].forEach(function (k) {
+    var id = k.charAt(0).toUpperCase() + k.slice(1);
+    var on = !!MEDIA[k];
+    var sw = $('sw' + id);
+    if (!sw) return;
+    sw.textContent = on ? '开' : '关';
+    sw.className = 'sw ' + (on ? 'on' : 'off');
+  });
+}
+async function loadMedia() {
+  try {
+    var r = await apiFetch('/api/media');
+    if (r && r.flags) MEDIA = r.flags;
+    renderMedia();
+  } catch (e) {}
+}
+async function toggleMedia(k) {
+  var next = {}; next[k] = !MEDIA[k];
+  try {
+    var r = await apiFetch('/api/media', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(next),
+    });
+    if (r && r.flags) MEDIA = r.flags;
+    renderMedia();
+  } catch (e) {}
+}
+Array.prototype.forEach.call(document.querySelectorAll('.li.tgl'), function (row) {
+  row.onclick = function () { toggleMedia(row.getAttribute('data-k')); };
+});
+
+async function loadStat() {
+  try {
+    var h = await apiFetch('/api/health');
+    $('pSrc').textContent = '小柒 ' + ((h.searchSources || []).length || 6) + ' 平台';
+    $('ver').textContent = h.ver ? 'v' + h.ver : '';
+  } catch (e) {}
+  await Promise.all([loadR1Key(), loadXq(), loadQuality(), loadMedia()]);
+}
+
+/* ---------------- 交互绑定 ---------------- */
 $('bGo').onclick = doSearch;
 $('q').onkeydown = function (e) { if (e.key === 'Enter') doSearch(); };
 $('bAb').onclick = function () {
   AB = !AB;
   this.className = 'btn' + (AB ? ' on' : '');
   $('q').placeholder = AB ? '搜书名 / 评书 / 相声，回车即搜' : '搜歌名 / 歌手 / 电台名，回车即搜';
-  if (Q) doSearch();          // 已有搜索词：切类目立刻按新模式重搜
+  if (Q) doSearch();
 };
 $('bNew').onclick = function (e) { e.preventDefault(); loadLib(true); };
 $('bBack').onclick = function (e) { e.preventDefault(); $('q').value = ''; Q = ''; SRES = []; ABRES = []; render(); };
@@ -813,16 +894,9 @@ au.onplay = function () { PLAYING = true; $('bPlay').textContent = '❚❚'; };
 au.onpause = function () { PLAYING = false; $('bPlay').textContent = '▶'; };
 au.ontimeupdate = function () {
   var d = au.duration;
-  // 电台是直播流：duration = Infinity，进度条没意义 —— 留空，别画成 0% 的假进度
-  if (d && isFinite(d)) $('npBar').style.width = (au.currentTime / d * 100) + '%';
-  else $('npBar').style.width = '0';
+  $('npBar').style.width = (d && isFinite(d)) ? (au.currentTime / d * 100) + '%' : '0';
 };
-au.onerror = function () {
-  var e = au.error;
-  var why = e ? ({ 1: '加载被中止', 2: '网络错误', 3: '解码失败（可能不是音频）', 4: '格式不支持/链接失效' })[e.code] : '未知';
-  msg('播放失败：' + why + (CUR.indexOf('/r/') >= 0
-    ? ' —— 在线歌多半是取链失败，去「音源」页看落雪 docker 状态' : ''), 'err');
-};
+au.onerror = function () { msg('播放失败，请到「小柒音源」页运行五步自检', 'err'); };
 $('vol').oninput = function () { au.volume = (+$('vol').value || 0) / 100; };
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
   t.onclick = function () {
@@ -834,8 +908,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
   };
 });
 
-loadStat();
-loadLib(false);
+bootstrap();
 </script>
 </body>
 </html>

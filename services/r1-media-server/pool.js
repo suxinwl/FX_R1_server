@@ -1,25 +1,36 @@
 'use strict';
 /**
- * pool.js —— 「随机 100 首」曲库池
+ * pool.js —— 「随机 100 首」在线曲库池（v2.0.0 优先小柒音乐多平台榜单）
  *
- * 用户要求（2026-10-15）：不要复杂榜单，载入后就随机显示 100 首歌，能搜索、能语音点歌。
- *
- * 设计要点
- * 1. 池怎么来：酷我 11 个榜单各取 40 首 + 热搜前 8 词各搜 8 首 ⇒ 去重后约 400~500 首，
- *    再 Fisher-Yates 洗牌取前 100。这样每次「换一批」都是不同的 100 首，且都是当下的热歌。
- * 2. ★ 池必须**落盘**（files/pool.json）：
- *    语音点歌（R1 的 /index.json）用的是同一个池的**下标**（/s/<i>）。
- *    如果每次请求都重新洗，R1 已经加载的曲库和 Web 上看到的就对不上号，
- *    「播放第 3 首」会变成另一首歌。所以只有显式 fresh=1（换一批）才重摇。
- * 3. 上游全挂时保留旧池，绝不把曲库清空（空曲库 = 语音点歌直接哑火）。
+ * 设计要点：
+ * 1. 优先从小柒音乐（xqrelay）的多平台热门榜单（QQ / 网易云 / 酷我）与热搜聚合，
+ *    去重洗牌生成 400 首热歌池；同时保留每条完整 `_track` 元数据（mid/numericId/albumMid），
+ *    落盘 files/pool.json，容器重启不丢失。
+ * 2. 若小柒音乐暂未配置或不可达，优雅回落到内置酷我榜单 + 热搜（sdk/sources），
+ *    上游全挂时保留旧池，绝不把曲库清空。
+ * 3. 支持 60s 冷却间隔（FRESH_GAP）：冷却期内点击「换一批」仅在内存池内重洗，
+ *    不重复冲击上游接口。
  */
 const fs = require('fs');
 const path = require('path');
 const S = require('./sdk/sources');
+const xqrelay = require('./xqrelay');
 
-const FILE = path.join(__dirname, 'files', 'pool.json');
-/** 池容量（洗牌后保留这么多，取用时再截 100） */
+const FILES_DIR = process.env.FILES_DIR || path.join(__dirname, 'files');
+const FILE = process.env.POOL_FILE || path.join(FILES_DIR, 'pool.json');
+/** 池容量（洗牌后保留这么多，取用时再截 n 首） */
 const CAP = 400;
+
+/** 精选高可播率榜单（覆盖 QQ/网易 VIP 号池 + 酷我热歌） */
+const XQ_BOARDS = [
+  { source: 'tx', bangId: '26', name: 'QQ热歌榜' },
+  { source: 'tx', bangId: '62', name: 'QQ飙升榜' },
+  { source: 'tx', bangId: '4', name: 'QQ流行指数榜' },
+  { source: 'wy', bangId: '3778678', name: '网易云热歌榜' },
+  { source: 'wy', bangId: '19723756', name: '网易云飙升榜' },
+  { source: 'kw', bangId: '16', name: '酷我热歌榜' },
+  { source: 'kw', bangId: '158', name: '酷我抖音热歌榜' },
+];
 
 /** 去重用：把「歌名+歌手」压成一个可比较的串（忽略空格/括号/标点/大小写） */
 const norm = s => String(s || '').replace(/[\s()（）\[\]【】{},，.。!！?？'"]/g, '').toLowerCase();
@@ -33,13 +44,7 @@ function shuffle(a) {
   return a;
 }
 
-/**
- * 并发受限地跑一组任务（结果按原顺序回填）。
- *
- * ★★ 为什么不能用 Promise.all：gather 一次性会起 11 个榜单 + 8 个热搜词
- * = **19 个请求同时砸向音源**，加上「换一批」可以连点，这就是送上门的限流/封禁。
- * 这里压成「同时最多 lim 个 + 每个 worker 起步错峰」。
- */
+/** 并发受限地跑一组任务（结果按原顺序回填，避免瞬时请求尖峰） */
 async function mapLimit(jobs, lim, gap = 0) {
   const out = new Array(jobs.length);
   let idx = 0;
@@ -62,10 +67,57 @@ async function mapLimit(jobs, lim, gap = 0) {
   return out;
 }
 
-/** 汇总：榜单 + 热搜词搜索，去重 */
-async function gather() {
-  // 注意：存的是**函数**而不是 Promise —— Promise 一创建请求就发出去了，
-  // 那就又变成 19 个并发。交给 mapLimit 按需取用才能真正限住。
+function dedupeAndMap(batches) {
+  const seen = new Set();
+  const out = [];
+  for (const r of batches) {
+    if (!r || !Array.isArray(r.list)) continue;
+    for (const it of r.list) {
+      if (!it || !it.title || !it.rid) continue;
+      const k = keyOf(it);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const row = {
+        rid: String(it.rid),
+        title: String(it.title),
+        artist: String(it.artist || ''),
+        album: String(it.album || ''),
+        duration: String(it.duration || ''),
+        source: String(it.source || 'kw'),
+        from: r.tag || '',
+      };
+      if (it.img) row.img = String(it.img);
+      if (it._track) row.track = it._track;
+      else if (it.track) row.track = it.track;
+      if (it.types) row.types = it.types;
+      out.push(row);
+    }
+  }
+  return out;
+}
+
+/** 优先通道：从小柒音乐多平台榜单 + 热搜词聚合 */
+async function gatherXiaoQi() {
+  if (!xqrelay.base()) return [];
+  const jobs = XQ_BOARDS.map(b => () =>
+    xqrelay.getLeaderboardTracks(b.source, b.bangId, 1)
+      .then(list => ({ tag: b.name, list }))
+      .catch(() => ({ tag: b.name, list: [] }))
+  );
+  const hots = await xqrelay.getHotSearch('tx').catch(() => []);
+  for (const h of (hots || []).slice(0, 6)) {
+    jobs.push(() =>
+      xqrelay.search({ source: 'all', name: h, limit: 10, page: 1 })
+        .then(r => ({ tag: h, list: (r && r.list) || [] }))
+        .catch(() => ({ tag: h, list: [] }))
+    );
+  }
+  const rs = await mapLimit(jobs, 3, 100);
+  return dedupeAndMap(rs);
+}
+
+/** 兜底通道：内置酷我榜单 + 热搜（仅小柒音乐不可用时启用） */
+async function gatherFallback() {
   const jobs = [];
   for (const b of (S.boards() || [])) {
     jobs.push(() => S.board(b.bangid, 1, 40)
@@ -78,43 +130,22 @@ async function gather() {
       .then(list => ({ tag: h, list }))
       .catch(() => ({ tag: h, list: [] })));
   }
-  // 并发 4 + 每个 worker 错峰 120ms ⇒ 19 个请求摊成约 1 秒的细流，而不是一瞬间
   const rs = await mapLimit(jobs, 4, 120);
+  return dedupeAndMap(rs);
+}
 
-  const seen = new Set();
-  const out = [];
-  for (const r of rs) {
-    for (const it of (r.list || [])) {
-      if (!it || !it.title || !it.rid) continue;
-      const k = keyOf(it);
-      if (seen.has(k)) continue;
-      seen.add(k);
-      out.push({
-        rid: String(it.rid),
-        title: String(it.title),
-        artist: String(it.artist || ''),
-        album: String(it.album || ''),
-        duration: String(it.duration || ''),
-        source: String(it.source || 'kw'),
-        from: r.tag,
-      });
-    }
-  }
-  return out;
+async function gather() {
+  const xqList = await gatherXiaoQi();
+  if (xqList.length >= 20) return xqList;
+  const fbList = await gatherFallback();
+  if (xqList.length) return dedupeAndMap([{ tag: 'xiaoqi', list: xqList }, { tag: 'fallback', list: fbList }]);
+  return fbList;
 }
 
 let POOL = null;
-let building = null;      // 并发去重：同时来了两个请求只生成一次
-/** 上次真正重建池的时刻（进程重启后由 pool.json 的 mtime 兜回来） */
+let building = null;
 let lastBuild = 0;
-/**
- * 「换一批」的最小间隔 —— 60s 内不重复重建。
- *
- * ★ 重建一次 = 11 个榜单 + 8 个热搜词 = 19 个上游请求。R1 那边每说一次
- * 「随机播放在线音乐」就是一次 fresh=1；连着说三次就 57 个请求刷出去。
- * 冷却期内不换歌（调用方会自己洗牌，播放顺序照样不同），代价远小于被限流。
- */
-const FRESH_GAP = 60000;
+const FRESH_GAP = parseInt(process.env.POOL_FRESH_GAP || '60000', 10);
 
 function loadDisk() {
   try {
@@ -123,7 +154,7 @@ function loadDisk() {
       POOL = j;
       try {
         lastBuild = Math.max(lastBuild, fs.statSync(FILE).mtimeMs);
-      } catch { /* 读不到 mtime 就从 0 开始 */ }
+      } catch { /* ignore */ }
     }
   } catch { /* 没有就用空池，触发首次生成 */ }
 }
@@ -131,7 +162,7 @@ function saveDisk() {
   try {
     fs.mkdirSync(path.dirname(FILE), { recursive: true });
     fs.writeFileSync(FILE, JSON.stringify(POOL));
-  } catch { /* 只读环境也能跑，只是重启后重摇 */ }
+  } catch { /* 只读环境也能跑 */ }
 }
 
 async function build() {
@@ -139,6 +170,7 @@ async function build() {
   if (!all.length) return false;
   const idx = shuffle(all.map((_, i) => i)).slice(0, CAP);
   POOL = idx.map(i => all[i]);
+  lastBuild = Date.now();
   saveDisk();
   return true;
 }
@@ -150,7 +182,8 @@ async function build() {
  */
 async function get(n = 100, fresh = false) {
   if (!POOL) loadDisk();
-  if (fresh || !POOL || !POOL.length) {
+  const needBuild = !POOL || !POOL.length;
+  if (needBuild || (fresh && Date.now() - lastBuild >= FRESH_GAP)) {
     if (!building) {
       building = build()
         .then(okv => okv)
@@ -158,18 +191,17 @@ async function get(n = 100, fresh = false) {
         .finally(() => { building = null; });
     }
     const okv = await building;
-    if (!okv && (!POOL || !POOL.length)) return [];    // 上游全挂且没旧池
+    if (!okv && (!POOL || !POOL.length)) return [];
+  } else if (fresh && POOL && POOL.length > 1) {
+    // 冷却期内只做本地重洗，不冲击上游接口
+    POOL = shuffle(POOL.slice());
+    saveDisk();
   }
   return POOL.slice(0, n).map((t, i) => Object.assign({ i }, t));
 }
 
-/** 当前池的总量（不给参数时看规模用） */
 function size() { return (POOL || (loadDisk(), POOL || [])).length; }
 
-/**
- * 往池里加歌（搜索结果「加入曲库」用）—— 语音点歌的范围就跟着变大。
- * @returns {{added:number, total:number}}
- */
 function add(items) {
   if (!POOL) loadDisk();
   if (!POOL) POOL = [];
@@ -189,8 +221,9 @@ function add(items) {
       source: String(it.source || 'kw'),
       from: '手动添加',
     };
-    // ★ 落雪搜索给的 `_types`（这首有哪些音质档 / kg 的每档 hash）跟着一起落盘：
-    //   起播取链时少了它，mg 一律 500「咪咕找不到」。
+    if (it.img) row.img = String(it.img);
+    if (it._track) row.track = it._track;
+    else if (it.track) row.track = it.track;
     if (it.types) row.types = it.types;
     POOL.push(row);
     added++;
@@ -199,16 +232,11 @@ function add(items) {
   return { added, total: POOL.length };
 }
 
-/** 取第 i 条（/s/<i> 用） */
 function at(i) {
   if (!POOL) loadDisk();
   return (POOL && POOL[i]) || null;
 }
 
-/**
- * 按 source+rid 反查池里的条目（/r/<source>/<rid> 用它补 title/artist）。
- * 池是几百~上千条的量级，线性扫一次不值一提；命中就免了调用方传错歌名。
- */
 function byRid(source, rid) {
   if (!POOL) loadDisk();
   if (!POOL || !rid) return null;

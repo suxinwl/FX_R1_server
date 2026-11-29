@@ -1,7 +1,7 @@
 services:
   r1-media:
     build: .
-    image: ghcr.io/suxinwl/fx-r1-media-server:1.2.3
+    image: ghcr.io/suxinwl/fx-r1-media-server:2.0.0
     ports:
       - "8100:8100"
     volumes:

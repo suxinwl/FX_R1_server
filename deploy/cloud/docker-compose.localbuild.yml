@@ -1,0 +1,7 @@
+# 可选覆盖文件：当云主机拉取 GHCR 较慢时，直接在云端从仓库源码构建镜像
+# 用法：docker compose -f docker-compose.yml -f docker-compose.localbuild.yml up -d --build
+services:
+  r1-media:
+    build:
+      context: ../../services/r1-media-server
+    image: r1-media-server:2.0.0-local

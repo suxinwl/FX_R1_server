@@ -1,0 +1,60 @@
+# 云端单容器部署（适配 20M 主机 xq.fz86.cn / 5M 备机 xq.suxinwl.com）
+#
+# 架构说明：
+#   · 无需爱快 Docker、无需自建 lxserver 容器；
+#   · 使用 network_mode: host + HOST=127.0.0.1：
+#       1) 容器仅监听本机回环 127.0.0.1:8100（绝不裸露 8100 端口到公网）；
+#       2) 直连同机 GoSuxinWL 宿主（http://127.0.0.1:8604/plugins/suxin-music），
+#          音频流零额外公网绕行、延迟 <1ms，同时自动配置对端云主机作为热备上游。
+#
+# 启动命令：
+#   1) 使用 GHCR 预构建镜像：docker compose up -d
+#   2) 云端本地就地构建（GHCR 慢时推荐）：
+#      docker compose -f docker-compose.yml -f docker-compose.localbuild.yml up -d --build
+services:
+  r1-media:
+    image: ghcr.io/suxinwl/fx-r1-media-server:2.0.0
+    container_name: R1XiaoZhi_MediaServer
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      # 持久化：my_xq.json / r1_key / admin_secret / pool.json / radios.json / quality.json
+      # 首次部署请先执行：mkdir -p files && chown -R 1000:1000 files
+      - ./files:/app/files
+    environment:
+      TZ: Asia/Shanghai
+      HOST: 127.0.0.1
+      PORT: ${R1_BIND_PORT:-8100}
+      CLOUD_MODE: "1"
+
+      # R1 路径密钥鉴权（http://<域名>/r1/<R1_ACCESS_KEY>/index.json）
+      R1_AUTH_REQUIRED: "1"
+      R1_HIDE_UNAUTH: ${R1_HIDE_UNAUTH:-1}
+      R1_ACCESS_KEY: ${R1_ACCESS_KEY:-}
+
+      # Web 管理后台密码（仅通过 HTTPS https://<域名>/r1-admin/ 访问）
+      R1_ADMIN_PASSWORD: ${R1_ADMIN_PASSWORD}
+
+      # 对外展示的主/备 R1 音乐源域名（供后台一键复制）
+      PUBLIC_BASE: ${PUBLIC_BASE}
+      STANDBY_PUBLIC_BASE: ${STANDBY_PUBLIC_BASE:-}
+
+      # 小柒音乐上游（主：同机回环直连；备：对端云主机自动故障转移）
+      XQ_PRIMARY_BASE: ${XQ_PRIMARY_BASE:-http://127.0.0.1:8604/plugins/suxin-music}
+      XQ_STANDBY_BASE: ${XQ_STANDBY_BASE:-}
+      XQ_AUTH_MODE: ${XQ_AUTH_MODE:-open}
+      XQ_PASSCODE: ${XQ_PASSCODE:-}
+      XQ_TOKEN: ${XQ_TOKEN:-}
+      XQ_USERNAME: ${XQ_USERNAME:-}
+      XQ_PASSWORD: ${XQ_PASSWORD:-}
+
+      # 默认音质与码率封顶（128k 约 0.13 Mbps/台，保护 20M/5M 云端带宽）
+      DEFAULT_QUALITY: ${DEFAULT_QUALITY:-128k}
+      RADIOS_FILE: /app/files/radios.json
+      RADIO_PROXY: "0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${R1_BIND_PORT:-8100}/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3

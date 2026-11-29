@@ -2,6 +2,11 @@
 .env
 **/.env
 **/files/*.json
+**/files/r1_key
+**/files/admin_secret
+**/files/admin_pass
+**/files/my_*
+deploy/cloud/files/
 **/data/**
 **/cache/**
 **/logs/**

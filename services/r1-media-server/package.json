@@ -1,10 +1,11 @@
 {
   "name": "r1-media-server",
-  "version": "1.2.0",
-  "description": "R1XiaoZhi_MediaServer —— R1 小智的媒体服务器（本地音乐库 + 在线音乐库 + 网络电台，一个容器一个端口）",
+  "version": "2.0.0",
+  "description": "R1XiaoZhi_MediaServer —— R1 小智云端媒体适配器（对接小柒音乐双路主备 + 在线有声书 + 网络电台 + 路径密钥鉴权）",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js --port 8100"
+    "start": "node server.js --port 8100",
+    "test": "node --test _tests/*.test.js"
   },
   "license": "ISC",
   "dependencies": {

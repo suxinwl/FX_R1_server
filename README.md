@@ -1,35 +1,33 @@
 # FX_R1_server
 
-斐讯 R1 小智客户端与媒体服务部署集合。
+斐讯 R1 小智客户端与 **小柒音乐云端媒体服务** 部署集合（v2.0.0：已全面切换至小柒音乐上游，无需爱快 Docker 与 `lxserver`）。
 
 ## 目录
 
-- `services/r1-media-server/`：R1XiaoZhi_MediaServer v1.2.3 源码和 Dockerfile。
-- `deploy/ikuai/`：适配爱快 Docker 的 Compose，**只使用 `image:`，不使用 `build:`**。
-- `tools/R1ConfigWifi/`：R1 热点 Wi-Fi 配置网页工具。
-- `clients/Phicomm_R1_XiaoZhi_Client/source/`：小智客户端源码、smali 基线和构建脚本。
-- `clients/Phicomm_R1_XiaoZhi_Client/release/`：V2.0.5 安装包和发布资料。
-- `third_party/lxserver/`：洛雪服务源码快照；生产部署使用 `xcq0607/lxserver:latest`。
-- `docs/COMPONENTS.md`：各组件用途、端口、数据和安全说明。
+- `services/r1-media-server/`：R1XiaoZhi_MediaServer v2.0.0 源码（对接小柒音乐双路主备、路径密钥鉴权、128k/192k 省带宽封顶、在线有声书与电台）与 Dockerfile。
+- `deploy/cloud/`：**推荐云端部署包**，适配 20M 主机（`36.111.42.46 / xq.fz86.cn`）与 5M 备机（`59.36.165.33 / xq.suxinwl.com`），含单容器 Compose、`.env.example` 与 Nginx 模板。
+- `clients/Phicomm_R1_XiaoZhi_Client/release/`：V2.0.5 安装包与 ADB 一键安装器（零刷机直接适配云端地址）。
+- `clients/Phicomm_R1_XiaoZhi_Client/source/`：小智客户端源码、smali 基线与构建脚本。
+- `tools/R1ConfigWifi/`：R1 热点 Wi-Fi 本地离线配网网页工具（仅在连接 R1 热点时本地使用）。
+- `deploy/ikuai/` & `third_party/lxserver/`：历史爱快/洛雪方案归档（已由云端小柒音乐方案替代）。
+- `docs/COMPONENTS.md`：组件架构、运行链路、端口与安全边界说明。
 
-## 爱快部署
+## 云端部署（推荐，零爱快依赖）
 
-1. 进入 `deploy/ikuai/`，复制 `.env.example` 为 `.env` 并设置强密码。
-2. 在爱快 Docker 项目目录创建 `files`、`music`、`audiobook`、`lxdata`、`lxcache`、`lxmusic`。
-3. 导入 `deploy/ikuai/docker-compose.yml` 并启动。
-4. 访问 `http://<爱快IP>:9527/admin` 配置 lxserver 音源。
-5. 访问 `http://<爱快IP>:8100`，设置落雪地址 `http://lxserver:9527`。
-6. R1 控制台音乐源只保留 `http://<爱快IP>:8100/index.json`。
+详见 [`deploy/cloud/README.md`](deploy/cloud/README.md)：
 
-爱快不允许 Compose 中出现 `build:`。R1 MediaServer 镜像由 GitHub Actions 构建到 GHCR，工作流见 `.github/workflows/publish-r1-media.yml`。首次运行后，请把 GHCR 包设为 Public；如果保持私有，需要在爱快 Docker 中配置 GHCR 登录。
+1. 在 20M 主云服务器（`xq.fz86.cn`）进入 `deploy/cloud/`，执行 `mkdir -p files && chown -R 1000:1000 files`。
+2. 复制 `.env.example` 为 `.env`，配置管理员密码 `R1_ADMIN_PASSWORD` 与 R1 路径密钥 `R1_ACCESS_KEY`（主上游默认同机回环直连 `http://127.0.0.1:8604/plugins/suxin-music`，备上游自动指向 `https://xq.suxinwl.com/plugins/suxin-music`）。
+3. 启动单容器：`docker compose up -d`（国内云主机可用 `-f docker-compose.localbuild.yml up -d --build` 就地构建）。
+4. 按 `deploy/cloud/nginx-r1.conf.example` 更新云主机 Nginx（80 端口仅放行 `/r1/` 给 Android 5.1 R1 直连，443 端口新增 HTTPS 管理后台 `/r1-admin/`，原 GoSuxinWL 全站路由不变）。
+5. 浏览器打开 `https://xq.fz86.cn/r1-admin/` 登录后台 → 点击「测一下」完成五步自检 → 复制主链 `http://xq.fz86.cn/r1/<r1Key>/index.json`。
+6. R1 音箱控制台（`:8080`）音乐源仅保留该地址并重载，即可直接使用（可在 5M 备机 `xq.suxinwl.com` 同构部署热备）。
 
-## 构建镜像
+## 构建镜像与自动化测试
 
-推送 `main` 后，GitHub Actions 会构建：
+推送 `main` 后，GitHub Actions（`.github/workflows/publish-r1-media.yml`）会先执行 `npm test`，通过后构建并发布：
 
 ```text
-ghcr.io/suxinwl/fx-r1-media-server:1.2.3
+ghcr.io/suxinwl/fx-r1-media-server:2.0.0
 ghcr.io/suxinwl/fx-r1-media-server:latest
 ```
-
-本地开发可使用 `services/r1-media-server/docker-compose.build.yml`，但这个文件不用于爱快导入。

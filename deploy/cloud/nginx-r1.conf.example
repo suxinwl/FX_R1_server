@@ -1,0 +1,203 @@
+# GoSuxinWL + 斐讯 R1 媒体服务 云端 Nginx 生产模板
+# 将 __DOMAIN__ 替换为 xq.fz86.cn（20M 主机）或 xq.suxinwl.com（5M 备机）
+#
+# ★ 关键改造点（相比原 unified-gosuxin.conf.tmpl）：
+#   1. 拆分为独立的 80 与 443 server 块（避免原 server 级 if ($server_port != 443) 抢在 location 前把 /r1/ 301 跳转 HTTPS）；
+#   2. 80 端口仅放行 /.well-known/acme-challenge/ 与 /r1/（供 Android 5.1 R1 音箱纯 HTTP 直连，避开老系统证书与跨协议 301 坑），
+#      全站其余路径（/suxinadmin/、/music/、/suxinmusic/、/video/、/r1-admin/ 等）全部强制 301 跳转 HTTPS；
+#   3. 443 端口新增 /r1-admin/（HTTPS 专属管理后台）与 /r1/，原 GoSuxinWL 业务路由 100% 保持不变。
+
+server {
+    listen 80;
+    server_name __DOMAIN__;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /www/wwwroot/xq.suxinwl.com;
+        allow all;
+        default_type "text/plain";
+    }
+
+    # 仅放行 R1 音箱路径密钥端点（http://__DOMAIN__/r1/<r1Key>/index.json）
+    location ^~ /r1/ {
+        proxy_pass http://127.0.0.1:8100;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto http;
+        proxy_set_header Range $http_range;
+        proxy_set_header If-Range $http_if_range;
+        proxy_read_timeout 1800s;
+        proxy_send_timeout 1800s;
+        proxy_cache off;
+        proxy_buffering off;
+        proxy_request_buffering off;
+    }
+
+    # 其余全部路径强制跳转 HTTPS
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name __DOMAIN__;
+    root /www/wwwroot/xq.suxinwl.com;
+
+    ssl_certificate     /www/server/panel/vhost/cert/__DOMAIN__/fullchain.pem;
+    ssl_certificate_key /www/server/panel/vhost/cert/__DOMAIN__/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=31536000";
+
+    location ~* (\.user\.ini|\.htaccess|\.htpasswd|\.env.*|\.git|config\.ya?ml|app\.ya?ml|upload\.ya?ml|\.sql(\.gz)?|\.secret\.key|\.db)$ {
+        return 404;
+    }
+
+    client_max_body_size 512m;
+    port_in_redirect off;
+    absolute_redirect off;
+
+    # ---------------- 斐讯 R1 媒体服务（HTTPS 后台 + HTTPS 端点） ----------------
+    location = /r1-admin { return 301 /r1-admin/; }
+    location ^~ /r1-admin/ {
+        proxy_pass http://127.0.0.1:8100/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Prefix /r1-admin;
+        proxy_set_header Range $http_range;
+        proxy_set_header If-Range $http_if_range;
+        proxy_read_timeout 1800s;
+        proxy_cache off;
+        proxy_buffering off;
+        proxy_request_buffering off;
+    }
+    location ^~ /r1/ {
+        proxy_pass http://127.0.0.1:8100;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Range $http_range;
+        proxy_set_header If-Range $http_if_range;
+        proxy_read_timeout 1800s;
+        proxy_cache off;
+        proxy_buffering off;
+        proxy_request_buffering off;
+    }
+
+    # ---------------- 以下保持原 GoSuxinWL / 小柒音乐 / 小柒影视路由不变 ----------------
+    location = / { rewrite ^ /_gosuxin_home.html last; }
+    location = /_gosuxin_home.html {
+        internal;
+        alias /www/wwwroot/xq.suxinwl.com/resource/static/landing/index.html;
+        default_type text/html;
+        add_header Cache-Control "no-cache";
+    }
+
+    location = /suxinadmin { return 301 /suxinadmin/; }
+    location = /suxinweb { return 302 /suxinadmin/; }
+    location ^~ /suxinweb/ { return 302 /suxinadmin/; }
+
+    location = /video { return 301 /video/; }
+    location ^~ /video/ {
+        alias /www/wwwroot/xq.suxinwl.com/resource/static/suxinvideo/web/;
+        index index.html;
+        try_files $uri $uri/ /video/index.html;
+    }
+    location = /suxinvideo { return 301 /suxinvideo/; }
+    location = /suxinvideo/ {
+        proxy_pass http://127.0.0.1:8604/plugins/suxinvideo/admin/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cookie_path /plugins/suxinvideo/ /;
+        proxy_buffering off;
+    }
+    location ^~ /plugins/suxinvideo/ {
+        proxy_pass http://127.0.0.1:8604;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cookie_path /plugins/suxinvideo/ /;
+        proxy_buffering off;
+    }
+
+    location = /music { return 301 /music/; }
+    location ^~ /music/media/ {
+        proxy_pass http://127.0.0.1:8604/plugins/suxin-music/media/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Range $http_range;
+        proxy_set_header If-Range $http_if_range;
+        proxy_read_timeout 1800s;
+        proxy_cache off;
+        proxy_buffering off;
+        proxy_request_buffering off;
+    }
+    location ^~ /music/ {
+        proxy_pass http://127.0.0.1:8604/plugins/suxin-music/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cookie_path /plugins/suxin-music/ /;
+        proxy_buffering off;
+    }
+    location = /suxinmusic { return 301 /suxinmusic/; }
+    location ^~ /suxinmusic/ {
+        proxy_pass http://127.0.0.1:8604/plugins/suxin-music/admin/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cookie_path /plugins/suxin-music/ /;
+        proxy_buffering off;
+    }
+    location ^~ /plugins/suxin-music/ {
+        proxy_pass http://127.0.0.1:8604;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Range $http_range;
+        proxy_set_header If-Range $http_if_range;
+        proxy_cookie_path /plugins/suxin-music/ /;
+        proxy_read_timeout 1800s;
+        proxy_cache off;
+        proxy_buffering off;
+        proxy_request_buffering off;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8604;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Range $http_range;
+        proxy_set_header If-Range $http_if_range;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 600s;
+        proxy_cache off;
+        proxy_buffering off;
+        proxy_request_buffering off;
+    }
+}
