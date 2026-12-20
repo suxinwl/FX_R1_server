@@ -2,7 +2,7 @@
 
 斐讯 R1 小智客户端与 **小柒音乐云端媒体服务** 一体化工程（**全栈统一版本 V3.0.0**）。
 
-全面对接云端 **小柒音乐（`XiaoQi_Music` / `suxin-music`）** 全部 **6 大音乐平台**（网易云 `wy` / QQ 音乐 `tx` / 酷狗 `kg` / 酷我 `kw` / 咪咕 `mg` / 汽水 `qs`）与云端自建歌单，无需爱快 Docker 与 `lxserver`，提供 **云端媒体服务 + 语音精准点榜 APK + 现代 R1 `:8080` Web 控制台 APK** 完整体验。
+全面对接云端 **小柒音乐（`Gosuxin_XiaoQiMusic`）** 全部 **6 大音乐平台**（网易云 `wy` / QQ 音乐 `tx` / 酷狗 `kg` / 酷我 `kw` / 咪咕 `mg` / 汽水 `qs`）与云端自建歌单，无需爱快 Docker 与 `lxserver`，提供 **云端媒体服务 + 语音精准点榜 APK + 现代 R1 `:8080` Web 控制台 APK** 完整体验。
 
 ---
 
@@ -11,7 +11,7 @@
 - [一、V3.0.0 核心特性](#一v300-核心特性)
 - [二、架构与版本对照](#二架构与版本对照)
 - [三、完整部署说明](#三完整部署说明)
-  - [3.1 云端媒体服务部署（20M 主机 + 5M 备机）](#31-云端媒体服务部署20m-主机--5m-备机)
+  - [3.1 云端媒体服务部署（20M 主机）](#31-云端媒体服务部署20m-主机)
   - [3.2 云主机 Nginx 配置（80/443 分离）](#32-云主机-nginx-配置80443-分离)
   - [3.3 云端管理后台初始化与五步自检](#33-云端管理后台初始化与五步自检)
   - [3.4 斐讯 R1 音箱配网、安装与无损升级](#34-斐讯-r1-音箱配网安装与无损升级)
@@ -42,8 +42,8 @@
    - **悬浮迷你播放条 + 音量微调/静音 + 队列筛选 + 在线换一批**：跨页切歌不折返，保留防误触滑块的同时补齐 `−`/`+` 单格微调与一键静音。
    - **桌面端双栏响应式 & PC 快捷键**：`>=900px` 自动切换左控右队列双栏与悬浮药丸底栏，支持键盘快捷键控制；移动端体验保持轻快顺手。
    - 修复更换音乐源后 `WebSrv.sNasBase` 陈旧缓存问题。
-4. **云端单容器高可用与带宽安全保护**
-   - 仅监听 `127.0.0.1:8100`，通过同机回环直连 `GoSuxinWL:8604`（零额外公网绕行），支持主/备双节点自动容灾。
+4. **云端单容器部署与带宽控制**
+   - R1 媒体服务监听 `127.0.0.1:8100`，通过 `https://qq.suxinwl.com/music` 访问小柒音乐。20M 主机当前使用单节点，配置备用上游后支持自动切换。
    - 路径密钥 `/r1/<r1Key>/*` 常量时间鉴权、后台仅限 HTTPS `/r1-admin/` 登录、默认 `128k` 省带宽封顶（支持 `128k / 192k / 320k` 切换）、封面代理 SSRF 校验。
 
 ---
@@ -55,12 +55,12 @@
 ```text
 斐讯 R1 音箱（Android 5.1 · V3.0.0）
   ├─ 局域网 Web 控制台：http://<R1_IP>:8080/（XiaoZhi_EchoService_V3.0.0.apk）
-  └─ 媒体/榜单/语音后端：GET http://<云端域名>/r1/<r1Key>/*（XiaoZhi_Unisound_V3.0.0.apk）
+  └─ 音乐与榜单请求 GET http://qq.suxinwl.com/r1/<r1Key>/*（XiaoZhi_Unisound_V3.0.0.apk）
        └─ 云端 Nginx（80 端口仅放行 /r1/，其余全站与 /r1-admin/ 强制 HTTPS）
             └─ R1XiaoZhi_MediaServer v3.0.0（127.0.0.1:8100）
                  ├─ 路径密钥校验 + 6 平台榜单缓存 + 128k/192k/320k 码率封顶 + 电台清单
-                 ├─ 主上游（同机回环）: http://127.0.0.1:8604/plugins/suxin-music
-                 └─ 备上游（自动容灾）: https://<备节点域名>/plugins/suxin-music
+                 ├─ 主上游 https://qq.suxinwl.com/music
+                 └─ 可选备用上游（当前未配置）
 ```
 
 ### 仓库目录与组件版本
@@ -81,20 +81,20 @@
 
 ### 前置条件
 
-- **云服务器端**：已部署运行 **GoSuxinWL + 小柒音乐（`suxin-music`）**（监听 `127.0.0.1:8604`），已安装 Docker / Docker Compose 与 Nginx（配好域名 HTTPS 证书）。
+- **云服务器端**：已部署 **GoSuxin + 小柒音乐**，可访问 `https://qq.suxinwl.com/music/healthz`。已安装 Docker、Docker Compose 和 Nginx，并为域名配置 HTTPS 证书。
 - **斐讯 R1 音箱端**：固件版本为 **3448**，已开启 ADB 网络调试（端口 `5555`），与操作电脑位于同一局域网。
 
 ---
 
-### 3.1 云端媒体服务部署（20M 主机 + 5M 备机）
+### 3.1 云端媒体服务部署（20M 主机）
 
-详细步骤也可参阅 [`deploy/cloud/README.md`](deploy/cloud/README.md)。
+20M 主机使用本地镜像 **`r1-media-server:3.0.0`**。首次部署按下文操作，已有实例请保留 `.env` 和 `files/`，按[云端部署指南](deploy/cloud/README.md)更新单个服务。
 
-#### 1) 在主云服务器（示例：`xq.fz86.cn`）拉取代码并准备目录
+#### 1) 在主云服务器 `qq.suxinwl.com` 拉取代码并准备目录
 
 ```bash
-git clone https://github.com/suxinwl/FX_R1_server.git /opt/FX_R1_server
-cd /opt/FX_R1_server/deploy/cloud
+git clone https://github.com/suxinwl/FX_R1_server.git /opt/fx-r1-media
+cd /opt/fx-r1-media/deploy/cloud
 
 # 容器内以非 root 用户 uid=1000 运行，必须先赋权持久化目录
 mkdir -p files && chown -R 1000:1000 files
@@ -103,7 +103,7 @@ mkdir -p files && chown -R 1000:1000 files
 #### 2) 创建并填写 `.env`
 
 ```bash
-cp .env.example .env
+cp -n .env.example .env
 chmod 600 .env
 vim .env
 ```
@@ -114,38 +114,38 @@ vim .env
 |---|---|
 | `R1_BIND_PORT` | `8100`（仅绑定 `127.0.0.1`，不向公网暴露） |
 | `R1_ADMIN_PASSWORD` | 云端管理后台登录强密码（用于登录 `https://<域名>/r1-admin/`） |
-| `R1_ACCESS_KEY` | R1 路径访问密钥（8–128 位字母/数字/`_`/`-`；留空则首次启动自动随机生成，建议主备机填同一密钥以便无感切换） |
+| `R1_ACCESS_KEY` | R1 路径访问密钥，允许 8–128 位字母、数字、`_` 和 `-`。留空时首次启动自动生成 |
 | `R1_HIDE_UNAUTH` | `1`（密钥缺失或错误时直接返回 `404` 隐藏接口） |
 | `DEFAULT_QUALITY` | `128k`（推荐，约 0.13 Mbps/台；可选 `192k` / `320k`） |
-| `PUBLIC_BASE` | 本节点对外 HTTP 域名，如 `http://xq.fz86.cn` |
-| `STANDBY_PUBLIC_BASE` | 备节点对外 HTTP 域名，如 `http://xq.suxinwl.com` |
-| `XQ_PRIMARY_BASE` | 主小柒音乐上游，推荐同机回环：`http://127.0.0.1:8604/plugins/suxin-music` |
-| `XQ_STANDBY_BASE` | 备小柒音乐上游，如 `https://xq.suxinwl.com/plugins/suxin-music` |
-| `XQ_AUTH_MODE` | 与小柒音乐一致：`open` / `passcode` / `member` |
+| `PUBLIC_BASE` | `http://qq.suxinwl.com`，后台据此生成 R1 音乐源主链 |
+| `STANDBY_PUBLIC_BASE` | 当前留空，后台隐藏备用链接 |
+| `XQ_PRIMARY_BASE` | `https://qq.suxinwl.com/music`，小柒音乐 API 基址 |
+| `XQ_STANDBY_BASE` | 小柒音乐备用上游，当前留空 |
+| `XQ_AUTH_MODE` | 与小柒音乐一致，主站使用 `member`，也支持 `open` 和 `passcode` |
 | `XQ_USERNAME` / `XQ_PASSWORD` | 当 `XQ_AUTH_MODE=member` 时填写专用服务号账号密码（自动登录并在 401 时续签） |
 
-#### 3) 启动单容器
+#### 3) 选择一种方式启动 R1 服务
 
 ```bash
-# 方式 A：直接拉取 GHCR 预构建镜像（ghcr.io/suxinwl/fx-r1-media-server:3.0.0）
-docker compose up -d
+# 20M 主机使用本地构建镜像 r1-media-server:3.0.0
+docker compose -f docker-compose.yml -f docker-compose.localbuild.yml up -d --build --no-deps r1-media
 
-# 方式 B：国内云主机推荐就地构建（使用 docker-compose.localbuild.yml）
-docker compose -f docker-compose.yml -f docker-compose.localbuild.yml up -d --build
+# 如选用 GHCR 预构建镜像 ghcr.io/suxinwl/fx-r1-media-server:3.0.0，改用下面这条命令
+# docker compose up -d --no-deps r1-media
 ```
 
-#### 4) 验证本机健康检查
+#### 4) 核对镜像标签和服务版本
 
 ```bash
-curl -s http://127.0.0.1:8100/healthz
-# 预期返回：{"ok":true,"ver":"3.0.0"}
+docker inspect --format '{{.Config.Image}}' R1XiaoZhi_MediaServer
+# 本地构建应显示 r1-media-server:3.0.0
+curl -fsS http://127.0.0.1:8100/healthz
+# 预期返回 {"ok":true,"ver":"3.0.0"}
 ```
 
-#### 5) 部署热备节点（如 5M 备机 `xq.suxinwl.com`）
+#### 5) 可选备用节点
 
-步骤完全一致，仅需在 `.env` 中对调 `PUBLIC_BASE`、`STANDBY_PUBLIC_BASE` 与 `XQ_STANDBY_BASE`（保留与主机一致的 `R1_ACCESS_KEY`）。
-
-> 若两台云主机之间开启了宝塔 WAF 或安全组互访限制，请在双方安全组/WAF 白名单中互相放行对方公网 IP 的 `443` 端口，以启用跨机自动故障转移。
+另有 R1 媒体服务时可设置 `STANDBY_PUBLIC_BASE`，两台机器的有效路径密钥应一致。设置 `XQ_STANDBY_BASE` 可让媒体服务在小柒音乐上游不可用时尝试备用上游。
 
 ---
 
@@ -155,7 +155,7 @@ curl -s http://127.0.0.1:8100/healthz
 
 - **80 端口**：仅放行 `/.well-known/acme-challenge/` 和 `/r1/`（反代到 `http://127.0.0.1:8100`，**关闭缓冲 `proxy_buffering off` 并透传 `Range` / `If-Range`**），其余所有路径（含 `/r1-admin/`）强制 `301` 跳转 HTTPS。
   - *原因*：斐讯 R1 运行 Android 5.1，内置媒体客户端不信任新根证书且不会自动跨协议跟随 HTTP→HTTPS 301。
-- **443 端口**：新增 `/r1-admin/`（反代到 `http://127.0.0.1:8100/` 并携带 `X-Forwarded-Prefix: /r1-admin`）与 `/r1/`，原有 GoSuxinWL / 小柒音乐 / 小柒影视全站路由零改动。
+- **443 端口**：新增 `/r1-admin/`（反代到 `http://127.0.0.1:8100/` 并携带 `X-Forwarded-Prefix: /r1-admin`）与 `/r1/`，保留现有 GoSuxin 和小柒音乐路由。
 
 校验并重载 Nginx：
 
@@ -167,11 +167,11 @@ nginx -t && nginx -s reload
 
 ### 3.3 云端管理后台初始化与五步自检
 
-1. 浏览器访问 `https://<你的域名>/r1-admin/`，输入 `.env` 中配置的 `R1_ADMIN_PASSWORD` 登录。
+1. 浏览器访问 `https://qq.suxinwl.com/r1-admin/`，输入 `.env` 中配置的 `R1_ADMIN_PASSWORD` 登录。
 2. 在 **「小柒音源 & R1 接入」** 标签页点击 **「测一下」**，依次核验五步自检：
-   - ① 主节点 `/healthz` → ② 备节点 `/healthz` → ③ 鉴权与配置 → ④ 多源搜索实测 → ⑤ 取链与 `HTTP 206` 音频流验真。
+   - ① 主节点 `/healthz` → ② 备节点 `/healthz`（单节点跳过） → ③ 鉴权与配置 → ④ 多源搜索实测 → ⑤ 取链与 `HTTP 206` 音频流验真。
 3. 在 **「🏆 6 平台榜单」** 标签页确认 6 平台实时榜单均能正常拉取并试听。
-4. 点击 **「复制主链」** 获取形如 `http://<你的域名>/r1/<r1Key>/index.json` 的 R1 专用音乐源地址。
+4. 点击 **「复制主链」** 获取形如 `http://qq.suxinwl.com/r1/<r1Key>/index.json` 的 R1 专用音乐源地址。
 
 ---
 
@@ -192,7 +192,7 @@ nginx -t && nginx -s reload
    - **从 V2.0.5 等旧版升级（推荐）**：选择 **`[3] 仅更新主程序（保留所有个人数据）`**，自动无损覆盖升级语音客户端与 `:8080` Web 控制台，**完整保留你的收藏歌单、闹钟、听书进度与服务器设置**。
 3. 安装完成后，浏览器打开 `http://<R1局域网IP>:8080/`：
    - 首次安装：在「设置」页完成小智 6 位激活码绑定（自建小智服务器可用脚本菜单填写 OTA/WS 地址）。
-   - 配置云端音乐源：在「设置 → 音乐源」中仅保留步骤 3.3 复制的 `http://<你的域名>/r1/<r1Key>/index.json`（删除旧爱快地址），保存并点击「重载索引」即可。
+   - 配置云端音乐源：在「设置 → 音乐源」中仅保留步骤 3.3 复制的 `http://qq.suxinwl.com/r1/<r1Key>/index.json`（删除旧爱快地址），保存并点击「重载索引」即可。
    - 若旧浏览器曾打开过旧版控制台，页面顶部会弹出黄色 **「页面已过时」** 横幅，点击即可自动注销旧 Service Worker 并强刷新版 UI。
 
 ---
@@ -282,10 +282,10 @@ bash clients/Phicomm_R1_XiaoZhi_Client/source/04-build-scripts/player/build_rel_
 
 ### 4.3 云端 Web 管理后台（`/r1-admin/`）使用指南
 
-浏览器打开 `https://<你的域名>/r1-admin/` 登录后可使用：
+浏览器打开 `https://qq.suxinwl.com/r1-admin/` 登录后可使用：
 
 - **🏆 6 平台榜单**：按 `精选 / 网易云 / QQ音乐 / 酷狗 / 酷我 / 咪咕 / 汽水 / 云端歌单` 浏览与试听曲目，点击 **「设为默认在线池」** 可将任意榜单直接替换成 R1 默认在线随机池。
-- **小柒音源 & R1 接入**：配置主/备小柒音乐节点地址与鉴权方式，一键执行五步链路自检，复制主/备 R1 音乐源链接或一键重置 `r1Key`（旧密钥立即失效）。
+- **小柒音源 & R1 接入**：配置主/备小柒音乐节点地址与鉴权方式，一键执行五步链路自检，复制 R1 音乐源主链（配置备站后也可复制备链）或一键重置 `r1Key`（旧密钥立即失效）。
 - **音质与带宽控制**：在线切换 `128k`（省带宽推荐）/ `192k` / `320k`，自动向小柒音乐透传 `maxBitrateKbps`。
 - **电台管理**：在线增删改网络直播电台列表（`radios.json`），实时下发给 R1 音箱。
 
@@ -319,7 +319,7 @@ docker logs -f --tail 100 R1XiaoZhi_MediaServer
 - **R1 音箱加载音乐源失败 / 拉不到歌**：检查 `curl -i http://<域名>/r1/<r1Key>/index.json` 是否为 `200`（若出现 `301` 跳转 HTTPS，说明 Nginx 80 端口未按 `nginx-r1.conf.example` 放行 `/r1/`）。
 - **更新后 `:8080` 界面仍是旧版**：点击页面顶部黄色「页面已过时」横幅（会自动注销旧 Service Worker 并强刷），或按 `Ctrl+F5` 强制刷新。
 - **更换音乐源地址后榜单列表没更新**：在播放页点一次「重载索引」即可立即清空 `sNasBase` 与榜单缓存并拉取新源。
-- **五步自检第 ② 步备节点报 `fetch failed`**：通常为两台云主机之间的宝塔 WAF / 安全组拦截互访，不影响本机回环直连与 R1 公网直连；放行双机 IP 互访即可恢复跨机自动容灾。
+- **五步自检第 ② 步备节点报 `fetch failed`**：已配置备用上游时，检查备用域名解析、HTTPS 证书和节点间的 443 端口连通性。单节点部署请将 `XQ_STANDBY_BASE` 留空。
 
 ---
 
@@ -345,5 +345,5 @@ ghcr.io/suxinwl/fx-r1-media-server:latest
 ## 七、安全与仓库边界说明
 
 - **严禁提交私密信息**：`.env`、`files/r1_key`、`files/admin_secret`、`files/my_*.json` 以及本地服务器凭据文件均已被 [`.gitignore`](.gitignore) 排除，切勿强制 `git add -f`。
-- **零侵入上游项目**：本仓库的云端媒体服务通过标准 HTTP API 对接小柒音乐，不修改 `XiaoQi_Music` 或 `Gosuxinwl` 任何源码。
+- **零侵入上游项目**：本仓库的云端媒体服务通过标准 HTTP API 对接小柒音乐，无需修改 `Gosuxin_XiaoQiMusic` 或 `Gosuxin` 的源码。
 - **离线配网隔离**：`tools/R1ConfigWifi` 仅在连接 R1 设备热点时由本地浏览器打开，请勿托管至公网 HTTPS 站点。

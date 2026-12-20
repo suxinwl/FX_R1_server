@@ -1,5 +1,6 @@
 # GoSuxinWL + 斐讯 R1 媒体服务 云端 Nginx 生产模板
-# 将 __DOMAIN__ 替换为 xq.fz86.cn（20M 主机）或 xq.suxinwl.com（5M 备机）
+# 20M 主站已使用 GoSuxin。将 __DOMAIN__ 替换为 qq.suxinwl.com，已有站点只合入
+# /r1/ 和 /r1-admin/ 相关规则。下方 8604 端口和其他业务路由仅供旧版 GoSuxinWL 参考。
 #
 # ★ 关键改造点（相比原 unified-gosuxin.conf.tmpl）：
 #   1. 拆分为独立的 80 与 443 server 块（避免原 server 级 if ($server_port != 443) 抢在 location 前把 /r1/ 301 跳转 HTTPS）；

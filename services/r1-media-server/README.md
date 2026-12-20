@@ -1,6 +1,19 @@
 # R1XiaoZhi_MediaServer
 
-> **版本 v1.2.3（2026-11-07）** —— 远程排障先看顶栏版本号（或 `/api/health` 的 `ver` 字段）。
+当前版本为 **3.0.0**。20M 主站使用本地镜像 `r1-media-server:3.0.0`，预构建镜像为 `ghcr.io/suxinwl/fx-r1-media-server:3.0.0`。部署及更新请使用 [云端部署指南](../../deploy/cloud/README.md) 和该目录的 Compose 文件。
+
+```bash
+docker inspect --format '{{.Config.Image}} {{.State.Health.Status}}' R1XiaoZhi_MediaServer
+curl -fsS http://127.0.0.1:8100/healthz
+```
+
+检查镜像标签是否与健康接口的 `ver` 字段一致。主站使用 `https://qq.suxinwl.com/music`，管理入口为 `https://qq.suxinwl.com/r1-admin/`。
+
+## 历史 NAS 版说明
+
+以下内容记录 v1.2.3 的 NAS 和 lxserver 部署，仅供维护旧环境时参考。
+
+> **版本 v1.2.3（2026-11-07）**
 > - ① **修「容器偶发意外停止」**：`/s/<i>` 与 `/r/<src>/<rid>` 的音频转发原来用
 >   `AbortSignal.timeout(20s)` 管**整条连接**。播放器一暂停/拖进度就背压 → 上游 body 没人消费
 >   → 20s 后 abort → `Readable.fromWeb(up.body)` 的 error 无人接 → Node 直接退出进程。

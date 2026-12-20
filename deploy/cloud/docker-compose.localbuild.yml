@@ -1,5 +1,5 @@
 # 可选覆盖文件：当云主机拉取 GHCR 较慢时，直接在云端使用国内 npmmirror 就地构建镜像
-# 用法：docker compose -f docker-compose.yml -f docker-compose.localbuild.yml up -d --build
+# docker compose -f docker-compose.yml -f docker-compose.localbuild.yml up -d --build --no-deps r1-media
 services:
   r1-media:
     build:
@@ -7,4 +7,4 @@ services:
       args:
         BASE_IMAGE: docker.m.daocloud.io/library/node:20-alpine
         NPM_REGISTRY: https://registry.npmmirror.com
-    image: r1-media-server:2.0.0-local
+    image: r1-media-server:3.0.0

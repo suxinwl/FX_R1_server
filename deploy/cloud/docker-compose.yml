@@ -1,16 +1,15 @@
-# 云端单容器部署（适配 20M 主机 xq.fz86.cn / 5M 备机 xq.suxinwl.com）
+# R1 云端媒体服务 3.0.0（20M 主站 qq.suxinwl.com，备站可选）
 #
 # 架构说明：
 #   · 无需爱快 Docker、无需自建 lxserver 容器；
 #   · 使用 network_mode: host + HOST=127.0.0.1：
 #       1) 容器仅监听本机回环 127.0.0.1:8100（绝不裸露 8100 端口到公网）；
-#       2) 直连同机 GoSuxinWL 宿主（http://127.0.0.1:8604/plugins/suxin-music），
-#          音频流零额外公网绕行、延迟 <1ms，同时自动配置对端云主机作为热备上游。
+#       2) 在 .env 中设置 XQ_PRIMARY_BASE。20M 主站使用 https://qq.suxinwl.com/music。
 #
 # 启动命令：
-#   1) 使用 GHCR 预构建镜像：docker compose up -d
+#   1) 使用 GHCR 预构建镜像：docker compose up -d --no-deps r1-media
 #   2) 云端本地就地构建（GHCR 慢时推荐）：
-#      docker compose -f docker-compose.yml -f docker-compose.localbuild.yml up -d --build
+#      docker compose -f docker-compose.yml -f docker-compose.localbuild.yml up -d --build --no-deps r1-media
 services:
   r1-media:
     image: ghcr.io/suxinwl/fx-r1-media-server:3.0.0
@@ -39,7 +38,7 @@ services:
       PUBLIC_BASE: ${PUBLIC_BASE}
       STANDBY_PUBLIC_BASE: ${STANDBY_PUBLIC_BASE:-}
 
-      # 小柒音乐上游（主：同机回环直连；备：对端云主机自动故障转移）
+      # 未指定主站时兼容本机旧版插件。备站留空时使用单节点。
       XQ_PRIMARY_BASE: ${XQ_PRIMARY_BASE:-http://127.0.0.1:8604/plugins/suxin-music}
       XQ_STANDBY_BASE: ${XQ_STANDBY_BASE:-}
       XQ_AUTH_MODE: ${XQ_AUTH_MODE:-open}

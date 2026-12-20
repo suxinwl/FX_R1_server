@@ -9,7 +9,7 @@
 services:
   r1-media:
     build: .
-    image: r1-media:local
+    image: r1-media-server:3.0.0
     container_name: R1XiaoZhi_MediaServer
     restart: unless-stopped
     ports:
